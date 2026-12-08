@@ -91,6 +91,8 @@ func _bench(flow: FlowMachine) -> void:
 		return
 	var choice := _choose(controller, obs)
 	if choice.is_empty():
+		choice = _drill_and_fill(controller, obs)
+	if choice.is_empty():
 		_queue.append({"kind": "submit"})
 		return
 	_enqueue_candidate(choice)
@@ -111,6 +113,12 @@ func _undo_needed(obs: BenchObservation) -> bool:
 
 func _enqueue_candidate(choice: Dictionary) -> void:
 	_last_key = "%s|%s" % [choice["tool"], choice["target"]]
+	if choice.get("drill_first", false):
+		_queue.append({"kind": "tool", "tool": &"tool_drill"})
+		_queue.append({"kind": "point", "target": choice["target"]})
+		_queue.append({"kind": "pause", "seconds": 0.4})
+		var seconds: float = float(HOLD_SECONDS[&"tool_drill"]) * _rng.randf_range(1.0 - balance.novice_hold_jitter, 1.0 + balance.novice_hold_jitter)
+		_queue.append({"kind": "hold", "seconds": seconds})
 	_queue.append({"kind": "tool", "tool": choice["tool"]})
 	_queue.append({"kind": "point", "target": choice["target"]})
 	_queue.append({"kind": "pause", "seconds": 0.4})
@@ -178,6 +186,22 @@ func _choose(controller: BenchController, obs: BenchObservation) -> Dictionary:
 			best_score = gain
 			best = candidate
 	return best
+
+
+# When no single move raises a favoured bar, a player who has been told to fill a cavity drills the
+# pips on the opposite face and pours metal into them: the heavy side lands face-down.
+func _drill_and_fill(controller: BenchController, obs: BenchObservation) -> Dictionary:
+	if not (controller.contract.has_tool(&"tool_fill") and controller.contract.has_tool(&"tool_drill")):
+		return {}
+	for entry in obs.favoured:
+		var face := int(entry["face"])
+		if obs.percents[face - 1] >= float(entry["paid_line"]):
+			continue
+		for site in DieGeometry.sites_of_face(DieGeometry.opposite(face)):
+			var key := "tool_fill|%s" % site
+			if controller.session.design.depth_of(site) <= 0.0 and not _bad.has(key):
+				return {"tool": &"tool_fill", "target": site, "drill_first": true}
+	return {}
 
 
 func _preview_gain(now: BenchObservation, preview: BenchObservation) -> float:

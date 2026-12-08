@@ -74,8 +74,8 @@ func test_card_reaches_the_bench() -> void:
 
 func test_locked_card_returns_to_the_title() -> void:
 	var flow := FlowMachine.new(balance)
-	flow.new_game(1, &"c02_ones")
-	check(flow.card_is_locked(), "c02 has no data file yet")
+	flow.new_game(1, &"c07_float")
+	check(flow.card_is_locked(), "c07 has no data file yet")
 	check(not flow.confirm(), "accept does nothing on a locked card")
 	check(_escape_to_bench_or_title(flow) < LIMIT_S, "locked card -> title")
 	check_eq(flow.state, FlowMachine.State.TITLE, "title")
@@ -243,8 +243,8 @@ func test_paid_reaches_the_next_card_then_the_title() -> void:
 	check_eq(flow.campaign.take, flow.verdict.payout, "payout banked")
 	flow.confirm()
 	check_eq(flow.state, FlowMachine.State.CARD, "next card")
-	check(flow.card_is_locked(), "c02 is locked until it is authored")
-	check(_escape_to_bench_or_title(flow) < LIMIT_S, "locked card -> title")
+	check(not flow.card_is_locked(), "c02 is authored")
+	check(_escape_to_bench_or_title(flow) < LIMIT_S, "next card -> title")
 
 
 func test_ending_returns_to_the_title() -> void:

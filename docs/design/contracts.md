@@ -28,34 +28,36 @@ decide the final numbers, and every change is logged in the GDD balance notes.
   line: "Past the line. Check the risk, then Submit."
 - Teaches: drilling, the chart, the paid line, the catch risk, submitting.
 
-**`c02_ones`** — N 40 · favour 1 ≥ 20.0% · new `tool_fill`
+**`c02_ones`** — N 40 · favour 1 ≥ 22.0% · new `tool_fill`
 - Client: "Now the house wants ones."
-- Bench start: `face_6` toward the camera, drill selected; fill tool and lead/tungsten swatches
-  pulse once a site is drilled.
-- Hints: (1) at the fill tool, after the first drill hold: "Fill a cavity with metal." (2) at the
-  CoM dot, after the first pour: "Heavy side lands face-down." 
+- Bench start: `face_6` toward the camera, drill selected, its six pips pulse (the metal goes on the
+  six side, so the one comes up).
+- Hints: (1) at a pulsing pip, on start: "Drill the six side, then weigh it with metal." (dismiss:
+  first hold ends). (2) at the fill tool, after the first drill hold: "Pick Fill, then press the
+  cavity." (dismiss: first pour; the Fill button pulses until then, and the drilled cavities pulse
+  once Fill is selected) (3) at the CoM dot, after the first pour: "Heavy side lands face-down."
 - Teaches: fill materials; heavy goes down, the opposite face comes up.
 
-**`c03_fives`** — N 50 · favour 5 ≥ 21.0% · new: nothing (set exam)
+**`c03_fives`** — N 50 · favour 5 ≥ 22.0% · new: nothing (set exam)
 - Client: "Fives. The Floor Man is counting closer now."
 - Hint: (1) at the chart band, on start: "More rolls, narrower band." 
 - Teaches: combining a hollow side and a heavy side; the band narrows as N grows.
 
 ### Inspector 2 — The Machinist (`insp_machinist`): rolls + caliper
 
-**`c04_caliper`** — N 60 · favour 4 ≥ 20.0% · new `check_caliper`
+**`c04_caliper`** — N 60 · favour 4 ≥ 21.0% · new `check_caliper`
 - Client: "Fours. The Machinist measures every side."
 - Hint: (1) at the caliper gauge, on start: "He measures sizes, not weight." 
 - Teaches: the caliper gauge exists and reads the die's widths; mass loading still passes.
 
-**`c05_pair`** — N 80 · favour 1 ≥ 17.5%, 6 ≥ 17.5% · new `tool_shave`
+**`c05_pair`** — N 80 · favour 1 ≥ 17.7%, 6 ≥ 17.7% · new `tool_shave`
 - Client: "Ones and sixes, both at once."
 - Bench start: shave selected, `face_1` and `face_6` pulse.
 - Hints: (1) at a pulsing face: "Hold to shave a face flat." (2) at the caliper gauge, after the
   first shave: "Shaving shows on the caliper. Stay inside."
 - Teaches: a flat raises its face pair; mass can't raise two opposite faces.
 
-**`c06_hold`** — N 100 · favour 6 ≥ 19.0% · hold 1 ≥ 16.0% · new: hold constraint
+**`c06_hold`** — N 100 · favour 6 ≥ 19.5% · hold 1 ≥ 16.0% · new: hold constraint
 - Client: "Sixes, but the ones must look honest."
 - Hint: (1) at the hold floor on the one bar, on start: "Ones must stay above this line."
 - Teaches: hold floors; mass loading toward 1 drops the ones, so flats must carry part of it.

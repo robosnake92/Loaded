@@ -341,3 +341,36 @@ The first novice-bot runs on `c01_sixes` showed a bar reading "18.0%" against an
 the verdict still called unpaid (the true value was 17.96%). `Verdict.meets` now judges paid lines and
 hold floors on the probability rounded to 0.1 pt, as the chart draws it; payout and edge still use the
 exact probabilities. The solver's search stays stricter (it requires the unrounded value).
+
+### 2026-12-08 — Contracts 1–6: paid lines (rule 5) and bot table
+`scripts/tools/contract_lines.gd` prints the solver's best reachable probability at risk ≤ 8% with
+the contract's tools and without its new tool. Rule 5 lines (best − 1.5, rounded down to 0.5):
+| Contract | Best (all tools) | Best without new tool | Paid line set | Was |
+|---|---|---|---|---|
+| `c02_ones` | face 1 23.60 | 18.49 | 22.0 | 20.0 |
+| `c03_fives` | face 5 23.93 | n/a | 22.0 | 21.0 |
+| `c04_caliper` | face 4 22.65 | n/a | 21.0 | 20.0 |
+| `c05_pair` | 1 and 6 both 18.0 (common level) | none above 16.7 | 17.7 | 17.5 |
+| `c06_hold` | face 6 21.31 with ones at 16.09 | n/a | 19.5 | 19.0 |
+- `c05_pair`: rule 5 gives 16.5, under rule 2's floor of 17.67. Rule 2 wins: the line is 17.7,
+  0.3 pt under the solver's best, so this is the tightest contract of the six. Rule 3 holds with
+  room: no design reaches both faces above 16.7 without the shave.
+- `c01_sixes` keeps 18.0 (rule 5 gives 17.5; the catalogue value stays, solver best 19.19).
+- Hold floors are probabilities below fair (16.0 here): `ContractDef` now accepts a floor in (0, 40);
+  only paid lines must exceed 16.67.
+- Chart: the inspector's band is drawn with edge lines and the axis grows to fit its top (to 40%),
+  so at N = 30–50 the band reads as a band rather than filling the plot.
+
+`test_slow_contracts.gd` output (solver, seed 1; novice 3 seeds, `x` = not cleared in 5 attempts):
+| Contract | Edge pts | Risk | Payout | Solver bench s | Fair $ | Overload caught / shown | Solver caught | Novice attempts |
+|---|---|---|---|---|---|---|---|---|
+| `c01_sixes` | 2.78 | 0.015 | 139 | 74.0 | 0 | 0.017 / 0.012 | 0.013 | 1, 1, 1 |
+| `c02_ones` | 6.93 | 0.078 | 347 | 46.2 | 0 | 1.000 / 0.999 | 0.074 | 1, 1, 1 |
+| `c03_fives` | 7.26 | 0.076 | 363 | 45.2 | 0 | 0.400 / 0.378 | 0.070 | 1, 1, 2 |
+| `c04_caliper` | 5.98 | 0.077 | 478 | 30.4 | 0 | 0.915 / 0.915 | 0.074 | 1, 1, 1 |
+| `c05_pair` | 2.86 | 0.021 | 229 | 51.1 | 0 | 1.000 / 1.000 | 0.021 | 5x, 1, 1 |
+| `c06_hold` | 4.64 | 0.079 | 371 | 40.7 | 0 | 0.127 / 0.136 | 0.066 | 5x, 5x, 5x |
+The solver clears c01–c06 in one campaign run: $1927 in 290 s, no catches. The novice bot learned
+to drill the opposite face and pour metal after the c02 hint text changed; it still fails c06 (its
+greedy drilling pushes the ones under the floor and its undo rule stops it) and one c05 seed.
+Reported, not tuned toward.

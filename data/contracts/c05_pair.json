@@ -1,0 +1,45 @@
+{
+  "id": "c05_pair",
+  "inspector": "insp_machinist",
+  "rolls": 80,
+  "favour": [
+    {
+      "face": 1,
+      "paid_line": 17.7
+    },
+    {
+      "face": 6,
+      "paid_line": 17.7
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave"
+  ],
+  "new": "tool_shave",
+  "client_key": "c05_client",
+  "bench_start": {
+    "tool": "tool_shave",
+    "face_toward_camera": 6,
+    "pulse": [
+      "face_1",
+      "face_6"
+    ]
+  },
+  "hints": [
+    {
+      "key": "c05_hint_1",
+      "anchor": "face:6",
+      "trigger": "start",
+      "dismiss": "hold_ended"
+    },
+    {
+      "key": "c05_hint_2",
+      "anchor": "gauge:check_caliper",
+      "trigger": "after_first:tool_shave",
+      "dismiss": "timeout"
+    }
+  ]
+}

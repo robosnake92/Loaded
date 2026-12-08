@@ -4,7 +4,7 @@ const KNOWN_TOOLS: Array[StringName] = [&"tool_drill", &"tool_fill", &"tool_shav
 const ANCHOR_KINDS: Array[String] = ["pip", "face", "edge", "tool", "gauge", "bar", "paid_line", "hold_floor"]
 const ANCHOR_BARE: Array[String] = ["com_dot", "band", "bead_button"]
 const TRIGGERS: Array[String] = ["start", "crossed_paid_line"]
-const DISMISSALS: Array[String] = ["hold_ended", "design_changed", "dot_moved", "timeout"]
+const DISMISSALS: Array[String] = ["hold_ended", "design_changed", "dot_moved", "timeout", "first_fill"]
 
 var id: StringName = &""
 var inspector: StringName = &""
@@ -54,7 +54,7 @@ static func from_dict(data: Dictionary, balance: BalanceDef) -> ContractDef:
 	for entry in data.get("hold", []):
 		var face := int(entry.get("face", 0))
 		var floor_value := float(entry.get("floor", 0.0))
-		_check_face_line(def, face, floor_value, "floor")
+		_check_face_line(def, face, floor_value, "floor", 0.0)
 		def.hold.append({"face": face, "floor": floor_value})
 
 	for tool in data.get("tools", []):
@@ -73,11 +73,11 @@ static func from_dict(data: Dictionary, balance: BalanceDef) -> ContractDef:
 	return def
 
 
-static func _check_face_line(def: ContractDef, face: int, line: float, what: String) -> void:
+static func _check_face_line(def: ContractDef, face: int, line: float, what: String, lowest: float = 100.0 / 6.0) -> void:
 	if face < 1 or face > 6:
 		def.errors.append("%s: face %d out of range" % [def.id, face])
-	if not (line > 100.0 / 6.0 and line < 40.0):
-		def.errors.append("%s: %s %.2f outside (16.67, 40)" % [def.id, what, line])
+	if not (line > lowest and line < 40.0):
+		def.errors.append("%s: %s %.2f outside (%.2f, 40)" % [def.id, what, line, lowest])
 
 
 static func _check_hint(def: ContractDef, hint: Dictionary) -> void:

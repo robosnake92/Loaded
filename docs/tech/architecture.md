@@ -175,8 +175,8 @@ Gameplay code never uses literals for these.
   "hints": [{"key": "c06_hint_1", "anchor": "hold_floor:1", "trigger": "start", "dismiss": "design_changed"}]
 }
 ```
-`ContractDef.load()` validates: known inspector, faces 1–6, favour 1–2 entries, paid line and
-floor in (16.67, 40), tools from the catalog, hint anchors from the anchor list
+`ContractDef.load()` validates: known inspector, faces 1–6, favour 1–2 entries, paid line in
+(16.67, 40), hold floor in (0, 40), tools from the catalog, hint anchors from the anchor list
 (`pip:<site>`, `face:<n>`, `edge:<id>`, `tool:<id>`, `gauge:<check>`, `bar:<n>`,
 `paid_line:<n>`, `hold_floor:<n>`, `com_dot`, `band`, `bead_button`), triggers (`start`,
 `after_first:<tool>`, `crossed_paid_line`) and dismiss conditions (`hold_ended`,

@@ -1,0 +1,31 @@
+{
+  "id": "c03_fives",
+  "inspector": "insp_floor",
+  "rolls": 50,
+  "favour": [
+    {
+      "face": 5,
+      "paid_line": 22.0
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill"
+  ],
+  "new": "",
+  "client_key": "c03_client",
+  "bench_start": {
+    "tool": "tool_drill",
+    "face_toward_camera": 6,
+    "pulse": []
+  },
+  "hints": [
+    {
+      "key": "c03_hint_1",
+      "anchor": "band",
+      "trigger": "start",
+      "dismiss": "timeout"
+    }
+  ]
+}

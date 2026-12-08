@@ -93,12 +93,25 @@ const CAUSE_NAMES := {
 
 const CLIENT_LINES := {
 	"c01_client": "The house wants more sixes.",
+	"c02_client": "Now the house wants ones.",
+	"c03_client": "Fives. The Floor Man is counting closer now.",
+	"c04_client": "Fours. The Machinist measures every side.",
+	"c05_client": "Ones and sixes, both at once.",
+	"c06_client": "Sixes, but the ones must look honest.",
 }
 
 const HINTS := {
 	"c01_hint_1": "Hold on a pip to drill under it.",
 	"c01_hint_2": "The red dot is the weight. Push it away from the six.",
 	"c01_hint_3": "Past the line. Check the risk, then Submit.",
+	"c02_hint_1": "Drill the six side, then weigh it with metal.",
+	"c02_hint_2": "Pick Fill, then press the cavity.",
+	"c02_hint_3": "Heavy side lands face-down.",
+	"c03_hint_1": "More rolls, narrower band.",
+	"c04_hint_1": "He measures sizes, not weight.",
+	"c05_hint_1": "Hold to shave a face flat.",
+	"c05_hint_2": "Shaving shows on the caliper. Stay inside.",
+	"c06_hint_1": "Ones must stay above this line.",
 }
 
 const NEW_ITEM_NAMES := {

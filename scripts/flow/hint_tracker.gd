@@ -66,6 +66,8 @@ func _dismiss_met(hint: Dictionary, controller: BenchController) -> bool:
 		"dot_moved":
 			var moved: float = (controller.session.mass().com - (_snapshot["com"] as Vector3)).length()
 			return moved >= DOT_MOVE_MM
+		"first_fill":
+			return controller.use_count(&"tool_fill") > 0
 		"timeout":
 			return _age >= TIMEOUT_S
 	return false

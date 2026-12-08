@@ -55,6 +55,24 @@ func _init(contract_in: ContractDef, balance_in: BalanceDef) -> void:
 		pulse.append(StringName(str(entry)))
 
 
+# True from the first drilled cavity until the first pour, when the contract introduces Fill.
+func fill_prompt() -> bool:
+	return contract.new_item == "tool_fill" and use_count(&"tool_fill") == 0 and not session.design.cavities.is_empty()
+
+
+func pulsing_tool() -> StringName:
+	return &"tool_fill" if fill_prompt() else &""
+
+
+func pulse_sites() -> Array[StringName]:
+	if fill_prompt() and tool == &"tool_fill":
+		var sites: Array[StringName] = []
+		for site in session.design.cavities:
+			sites.append(site)
+		return sites
+	return pulse
+
+
 # How many times the tool has changed the die (a hold that moved something, a pour, a bead).
 func use_count(id: StringName) -> int:
 	return int(_uses.get(id, 0))

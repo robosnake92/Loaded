@@ -13,6 +13,7 @@ const MATERIAL_WIDTH := 88.0
 const BEAD_WIDTH := 100.0
 
 var status_text := ""
+var pulse_tool: StringName = &""
 
 var _tool_buttons: Dictionary = {}
 var _material_buttons: Dictionary = {}
@@ -69,6 +70,13 @@ func setup(contract: ContractDef) -> void:
 			button.mouse_exited.connect(func() -> void: bead_hovered.emit(0))
 			_bead_group.add_child(button)
 			gx += BEAD_WIDTH + 4.0
+
+
+func _process(_delta: float) -> void:
+	var wave := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
+	for id in _tool_buttons:
+		var button: Button = _tool_buttons[id]
+		button.modulate = UiStyle.AMBER.lerp(Color.WHITE, wave * 0.6) if id == pulse_tool else Color.WHITE
 
 
 func refresh(active_tool: StringName, material: StringName, status: String) -> void:

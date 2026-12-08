@@ -408,7 +408,7 @@ func _refresh() -> void:
 	_die_view.show_design(session.design, session.mass())
 	var shown := controller.blocked_target if controller.blocked_target != &"" else controller.target
 	_die_view.set_hover(shown, controller.blocked_target != &"")
-	_die_view.set_pulse(controller.pulse)
+	_die_view.set_pulse(controller.pulse_sites())
 	var obs := controller.observe()
 	_apply_flow_to_observation(obs)
 	_ledger.result_line = controller.result_line
@@ -417,6 +417,7 @@ func _refresh() -> void:
 	_ledger.set_observation(obs, controller.reset_pending())
 	if _tray != null:
 		_tray.refresh(controller.tool, controller.material, controller.status_line())
+		_tray.pulse_tool = controller.pulsing_tool()
 	_hud.take = _flow.shown_take()
 	_hud.clock_s = _flow.campaign.clock_s
 	_hud.xray = controller.xray
@@ -512,6 +513,7 @@ func _update_hint() -> void:
 	if point == Vector2.INF:
 		_hints.clear()
 		return
+	_hints.panel_left = _ledger.position.x
 	_hints.show_hint(str(Strings.HINTS.get(hint["key"], "")), point)
 
 

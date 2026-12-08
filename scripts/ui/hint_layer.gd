@@ -6,6 +6,8 @@ const MAX_WIDTH := 300.0
 
 var text := ""
 var anchor_px := Vector2.INF
+# Hints for things on the ledger panel sit to the left of this x so they never cover the chart.
+var panel_left := INF
 var _age := 0.0
 
 
@@ -46,7 +48,10 @@ func _draw() -> void:
 		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
 	var box_size := Vector2(widest, line_height * float(lines.size())) + PAD * 2.0
 	var side := 1.0 if anchor_px.x < size.x * 0.55 else -1.0
-	var origin := anchor_px + Vector2(34.0 * side if side > 0.0 else -34.0 - box_size.x, -box_size.y - 26.0)
+	var origin := anchor_px + Vector2(34.0, -box_size.y - 26.0)
+	if side < 0.0:
+		origin = anchor_px + Vector2(-34.0 - box_size.x, -box_size.y * 0.5)
+		origin.x = minf(origin.x, panel_left - 14.0 - box_size.x)
 	origin.x = clampf(origin.x, 8.0, size.x - box_size.x - 8.0)
 	origin.y = clampf(origin.y, 8.0, size.y - box_size.y - 8.0)
 	var box := Rect2(origin, box_size)

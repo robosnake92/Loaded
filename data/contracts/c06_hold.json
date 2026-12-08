@@ -1,0 +1,37 @@
+{
+  "id": "c06_hold",
+  "inspector": "insp_machinist",
+  "rolls": 100,
+  "favour": [
+    {
+      "face": 6,
+      "paid_line": 19.5
+    }
+  ],
+  "hold": [
+    {
+      "face": 1,
+      "floor": 16.0
+    }
+  ],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave"
+  ],
+  "new": "hold",
+  "client_key": "c06_client",
+  "bench_start": {
+    "tool": "tool_drill",
+    "face_toward_camera": 6,
+    "pulse": []
+  },
+  "hints": [
+    {
+      "key": "c06_hint_1",
+      "anchor": "hold_floor:1",
+      "trigger": "start",
+      "dismiss": "design_changed"
+    }
+  ]
+}

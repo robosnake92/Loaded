@@ -138,21 +138,25 @@ func _draw() -> void:
 func _draw_legend(figures: Font) -> void:
 	var x := MARGIN
 	var y := LEGEND_Y
-	draw_rect(Rect2(x, y - 12.0, 24.0, 14.0), UiStyle.BAND)
-	draw_rect(Rect2(x, y - 12.0, 24.0, 14.0), UiStyle.RULE, false, 1.0)
-	draw_string(figures, Vector2(x + 30.0, y), Strings.BAND_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
-	x += 30.0 + 160.0
-	draw_line(Vector2(x, y - 5.0), Vector2(x + 8.0, y - 5.0), UiStyle.INK, 1.0)
-	draw_line(Vector2(x + 14.0, y - 5.0), Vector2(x + 22.0, y - 5.0), UiStyle.INK, 1.0)
-	draw_string(figures, Vector2(x + 28.0, y), Strings.FAIR_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
-	x += 28.0 + 110.0
+	var gap := 8.0
+	draw_rect(Rect2(x, y - 12.0, 20.0, 14.0), UiStyle.BAND)
+	draw_rect(Rect2(x, y - 12.0, 20.0, 14.0), UiStyle.RULE, false, 1.0)
+	x = _legend_text(figures, x + 24.0, y, Strings.BAND_LABEL) + gap
+	draw_line(Vector2(x, y - 5.0), Vector2(x + 7.0, y - 5.0), UiStyle.INK, 1.0)
+	draw_line(Vector2(x + 11.0, y - 5.0), Vector2(x + 18.0, y - 5.0), UiStyle.INK, 1.0)
+	x = _legend_text(figures, x + 22.0, y, Strings.FAIR_LABEL) + gap
 	if not observation.favoured.is_empty():
-		draw_line(Vector2(x, y - 5.0), Vector2(x + 18.0, y - 5.0), UiStyle.GOLD, 4.0)
-		draw_string(figures, Vector2(x + 24.0, y), Strings.PAID_LINE_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
-		x += 24.0 + 90.0
+		draw_line(Vector2(x, y - 5.0), Vector2(x + 16.0, y - 5.0), UiStyle.GOLD, 4.0)
+		x = _legend_text(figures, x + 21.0, y, Strings.PAID_LINE_LABEL) + gap
 	if not observation.hold.is_empty():
-		draw_line(Vector2(x, y - 5.0), Vector2(x + 18.0, y - 5.0), UiStyle.RED_INK, 4.0)
-		draw_string(figures, Vector2(x + 24.0, y), Strings.FLOOR_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
+		draw_line(Vector2(x, y - 5.0), Vector2(x + 16.0, y - 5.0), UiStyle.RED_INK, 4.0)
+		_legend_text(figures, x + 21.0, y, Strings.FLOOR_LABEL)
+
+
+# Draws one legend entry and returns the x where it ends.
+func _legend_text(font: Font, x: float, y: float, text: String) -> float:
+	draw_string(font, Vector2(x, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiStyle.INK)
+	return x + font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 
 
 func _draw_risk(ledger: Font, bold: Font, figures: Font) -> void:

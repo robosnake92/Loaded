@@ -1,12 +1,20 @@
 extends SceneTree
 
-const FIXTURES: Array[String] = ["c01_sixes", "c00_test_rolls", "c00_test_caliper", "c00_test_float", "c00_test_scale"]
+
+
+func _contract_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for file in DirAccess.get_files_at("res://data/contracts"):
+		if file.ends_with(".json"):
+			ids.append(file.get_basename())
+	ids.sort()
+	return ids
 
 
 func _initialize() -> void:
 	var balance := load("res://data/balance.tres") as BalanceDef
 	print("contract            solver_edge  risk   payout  solve_s  bot_s   fair$  overload_caught/shown  solver_caught")
-	for id in FIXTURES:
+	for id in _contract_ids():
 		var contract := ContractDef.load_file("res://data/contracts/%s.json" % id, balance)
 		var outcome := DesignSearch.new(balance).search(DesignSearch.spec_from_contract(contract), 1, balance.solver_time_budget_s)
 		var commands := SolverBot.commands_for(outcome.design)

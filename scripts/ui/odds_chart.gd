@@ -5,6 +5,7 @@ const RIGHT_MARGIN := 20.0
 const TOP := 26.0
 const LABEL_BAND := 30.0
 const MIN_AXIS_MAX := 30.0
+const MAX_BAND_AXIS := 40.0
 const BAR_GREY := Color("5a5a5a")
 
 var observation: BenchObservation
@@ -22,6 +23,7 @@ func _axis_max() -> float:
 	for face in range(1, 7):
 		top = maxf(top, observation.bar_percent(face) + 4.0)
 		top = maxf(top, observation.favoured_line(face) + 3.0)
+	top = maxf(top, minf(observation.band_high_pct + 3.0, MAX_BAND_AXIS))
 	return ceilf(top / 5.0) * 5.0
 
 
@@ -67,6 +69,10 @@ func _draw() -> void:
 	var band_top := base_y - observation.band_high_pct * scale_y
 	var band_bottom := base_y - observation.band_low_pct * scale_y
 	draw_rect(Rect2(LEFT, band_top, width, band_bottom - band_top), UiStyle.BAND)
+	if observation.band_high_pct < axis_max:
+		draw_line(Vector2(LEFT, band_top), Vector2(LEFT + width, band_top), UiStyle.INK, 2.0)
+	if band_bottom < base_y - 1.0:
+		draw_line(Vector2(LEFT, band_bottom), Vector2(LEFT + width, band_bottom), UiStyle.INK, 2.0)
 	draw_line(Vector2(LEFT, base_y), Vector2(LEFT + width, base_y), UiStyle.INK, 2.0)
 
 	var fair_y := base_y - (100.0 / 6.0) * scale_y

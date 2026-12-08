@@ -60,8 +60,15 @@ func fill_prompt() -> bool:
 	return contract.new_item == "tool_fill" and use_count(&"tool_fill") == 0 and not session.design.cavities.is_empty()
 
 
+func bead_prompt() -> bool:
+	return contract.new_item == "tool_counterweight" and use_count(&"tool_counterweight") == 0 \
+			and use_count(&"tool_shave") + use_count(&"tool_round") > 0
+
+
 func pulsing_tool() -> StringName:
-	return &"tool_fill" if fill_prompt() else &""
+	if fill_prompt():
+		return &"tool_fill"
+	return &"tool_counterweight" if bead_prompt() else &""
 
 
 func pulse_sites() -> Array[StringName]:

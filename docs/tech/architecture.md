@@ -66,7 +66,8 @@ scripts/
     contract_card.gd
     hint_layer.gd           # one anchored hint at a time: box, leader line, ring on the target
     verdict_panel.gd        # stamp, cause lines, continue button; also the set-restart notice
-    title_screen.gd  settings_menu.gd  pause_menu.gd   # ending screen arrives with the full game
+    ending_panel.gd         # the closing ledger page: edge and payout per contract, take, catches, Title
+    title_screen.gd  settings_menu.gd  pause_menu.gd
   flow/
     bench_controller.gd     # node-free bench logic: tool, target, hold, practice roll, reset confirm
     capture_setup.gd        # bench-state flags of a capture run (--do, --hover, --hold, ...)
@@ -379,7 +380,7 @@ Measured with `scripts/tools/calibrate.gd` and `scenes/mesh_sheet.tscn` on the d
 | `catch_risk` at N = 300 | ≤ 10 ms | 0.6 ms (exact, band 31–69) |
 | `DieMeshBuilder` | ≤ 2 ms | 0.8 ms |
 | `DesignSearch` per contract | ≤ 20 s headless | 0.6–2.0 s (fixtures) |
-| `playtime.sh` total | ≤ 10 min | not built yet |
+| `playtime.sh` total | ≤ 10 min | ~15 s |
 
 ## Verification tooling
 - **Headless tests:** `tests/run_all.gd` discovers `tests/test_*.gd` (skips `test_slow_*`

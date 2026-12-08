@@ -98,6 +98,10 @@ func _enter_screen() -> void:
 		"title":
 			flow.to_title()
 			return
+		"ending":
+			_fill_ledger()
+			flow.show_ending()
+			return
 		"card":
 			return
 		"pause":
@@ -109,7 +113,7 @@ func _enter_screen() -> void:
 		return
 	CaptureSetup.apply(flow.controller, args)
 	match screen:
-		"inspection", "verdict", "restart", "ending":
+		"inspection", "verdict", "restart":
 			flow.submit()
 			var limit := float(str(args.get("at", "0")))
 			if screen == "inspection":
@@ -119,6 +123,21 @@ func _enter_screen() -> void:
 				_run_flow(flow.balance.verdict_s + 0.05)
 				if screen == "restart" and flow.outcome == Campaign.Outcome.RESTARTED:
 					flow.continue_after_verdict()
+
+
+# Capture only: a finished campaign with plausible figures for every contract.
+func _fill_ledger() -> void:
+	var campaign := flow.campaign
+	for i in campaign.order.size():
+		var edge := 2.5 + float(i % 4) * 1.1
+		var payout := int(round(edge * 12.0))
+		var verdict := Verdict.Result.new()
+		verdict.kind = Verdict.PAID
+		verdict.edge_pts = edge
+		verdict.payout = payout
+		campaign.record(verdict)
+	campaign.caught_total = 2
+	campaign.clock_s = 1203.0
 
 
 func _run_flow(seconds: float) -> void:

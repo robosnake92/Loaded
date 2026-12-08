@@ -32,6 +32,7 @@ var tally_out: Array[int] = []
 var can_undo := false
 var xray := true
 var miss_face := 0
+var cavity_sites: Array[StringName] = []
 
 
 static func round_pct(fraction: float) -> float:
@@ -46,6 +47,8 @@ static func from_session(session: BenchSession, take_in: int = 0, ghost_probs: P
 	obs.rolls = contract.rolls
 	obs.take = take_in
 	obs.can_undo = session.can_undo()
+	for site in session.design.cavities:
+		obs.cavity_sites.append(StringName(site))
 	for i in 6:
 		obs.percents.append(round_pct(p[i]))
 	var limits := Inspection.band(contract.rolls, Inspection.band_z(contract.inspector, balance))

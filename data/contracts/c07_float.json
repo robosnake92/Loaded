@@ -1,0 +1,32 @@
+{
+  "id": "c07_float",
+  "inspector": "insp_chemist",
+  "rolls": 120,
+  "favour": [
+    {
+      "face": 3,
+      "paid_line": 17.7
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave"
+  ],
+  "new": "check_float",
+  "client_key": "c07_client",
+  "bench_start": {
+    "tool": "tool_drill",
+    "face_toward_camera": 3,
+    "pulse": []
+  },
+  "hints": [
+    {
+      "key": "c07_hint_1",
+      "anchor": "gauge:check_float",
+      "trigger": "start",
+      "dismiss": "timeout"
+    }
+  ]
+}

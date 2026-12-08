@@ -98,6 +98,12 @@ const CLIENT_LINES := {
 	"c04_client": "Fours. The Machinist measures every side.",
 	"c05_client": "Ones and sixes, both at once.",
 	"c06_client": "Sixes, but the ones must look honest.",
+	"c07_client": "Threes. The Chemist floats every die in salt water.",
+	"c08_client": "Twos. The Chemist misses nothing heavy.",
+	"c09_client": "Ones and sixes for the Chemist.",
+	"c10_client": "Fours. The Commissioner weighs every die.",
+	"c11_client": "Fives, and the weight must match to the hundredth.",
+	"c12_client": "The big table. Sixes, honest ones, every check.",
 }
 
 const HINTS := {
@@ -112,6 +118,11 @@ const HINTS := {
 	"c05_hint_1": "Hold to shave a face flat.",
 	"c05_hint_2": "Shaving shows on the caliper. Stay inside.",
 	"c06_hint_1": "Ones must stay above this line.",
+	"c07_hint_1": "An off-centre weight tips it. Keep the dot on the cross.",
+	"c08_hint_1": "Hold to round an edge.",
+	"c08_hint_2": "No gauge can see a rounded edge.",
+	"c10_hint_1": "Metal adds weight. Hollows and shaving take it away.",
+	"c11_hint_1": "A bead at the centre adds weight but not tilt.",
 }
 
 const NEW_ITEM_NAMES := {
@@ -192,4 +203,22 @@ const ON_OFF := ["Off", "On"]
 const TITLE_TAGLINE := "Crooked dice, made to pass."
 const TITLE_SAVED := "Saved: contract %d of %d, take $%d"
 const ENDING_HEADING := "The ledger is closed"
-const ENDING_BODY := "Every contract is paid. Take: $%d. Times caught: %d."
+const ENDING_COLUMN_CONTRACT := "Contract"
+const ENDING_COLUMN_EDGE := "Edge"
+const ENDING_COLUMN_PAID := "Paid"
+const ENDING_TOTAL := "Total take"
+const ENDING_CAUGHT := "Times caught: %d. Time on the bench: %s."
+const CONTRACT_TITLES := {
+	"c01_sixes": "Sixes",
+	"c02_ones": "Ones",
+	"c03_fives": "Fives",
+	"c04_caliper": "Fours, measured",
+	"c05_pair": "Ones and sixes",
+	"c06_hold": "Sixes, honest ones",
+	"c07_float": "Threes, floated",
+	"c08_corners": "Twos, rounded",
+	"c09_doubles": "Ones and sixes again",
+	"c10_scale": "Fours, weighed",
+	"c11_bead": "Fives, to the hundredth",
+	"c12_final": "The big table",
+}

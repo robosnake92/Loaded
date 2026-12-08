@@ -1,0 +1,32 @@
+{
+  "id": "c12_final",
+  "inspector": "insp_commissioner",
+  "rolls": 300,
+  "favour": [
+    {
+      "face": 6,
+      "paid_line": 17.7
+    }
+  ],
+  "hold": [
+    {
+      "face": 1,
+      "floor": 16.0
+    }
+  ],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round",
+    "tool_counterweight"
+  ],
+  "new": "",
+  "client_key": "c12_client",
+  "bench_start": {
+    "tool": "tool_shave",
+    "face_toward_camera": 6,
+    "pulse": []
+  },
+  "hints": []
+}

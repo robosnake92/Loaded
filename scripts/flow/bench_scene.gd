@@ -32,6 +32,7 @@ var _hud: BenchHud
 var _pointer: Control
 var _card: ContractCard
 var _verdict_panel: VerdictPanel
+var _ending_panel: EndingPanel
 var _pause_menu: PauseMenu
 var _settings_menu: SettingsMenu
 var _hints: HintLayer
@@ -199,6 +200,9 @@ func _build_ui() -> void:
 	add_child(_verdict_panel)
 	_verdict_panel.visible = false
 	_verdict_panel.pressed.connect(_on_verdict_button)
+	_ending_panel = EndingPanel.new()
+	add_child(_ending_panel)
+	_ending_panel.pressed.connect(_on_verdict_button)
 	_pause_menu = PauseMenu.new()
 	add_child(_pause_menu)
 	_pause_menu.pressed.connect(_on_pause_button)
@@ -316,6 +320,8 @@ func _sync_state() -> void:
 
 
 func _on_state_entered(state: int) -> void:
+	if state != FlowMachine.State.ENDING:
+		_ending_panel.hide_panel()
 	match state:
 		FlowMachine.State.CARD:
 			_card.show_contract(_flow.contract, balance, _flow.campaign.index + 1, _flow.campaign.order.size(),
@@ -332,8 +338,8 @@ func _on_state_entered(state: int) -> void:
 		FlowMachine.State.RESTART:
 			_verdict_panel.show_restart(_flow.restart_forfeited)
 		FlowMachine.State.ENDING:
-			var lines: Array[String] = [Strings.ENDING_BODY % [_flow.campaign.take, _flow.campaign.caught_total]]
-			_verdict_panel.show_notice(Strings.ENDING_HEADING, lines, Strings.BUTTON_TITLE)
+			_verdict_panel.hide_panel()
+			_ending_panel.show_ledger(_flow.campaign)
 		FlowMachine.State.TITLE:
 			_verdict_panel.hide_panel()
 	if state != FlowMachine.State.INSPECTION and state != FlowMachine.State.VERDICT:

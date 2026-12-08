@@ -1,7 +1,9 @@
 extends TestCase
 
-const IDS: Array[String] = ["c01_sixes", "c02_ones", "c03_fives", "c04_caliper", "c05_pair", "c06_hold"]
-const NEEDS_NEW_TOOL: Array[String] = ["c02_ones", "c05_pair"]
+const IDS: Array[String] = ["c01_sixes", "c02_ones", "c03_fives", "c04_caliper", "c05_pair", "c06_hold",
+		"c07_float", "c08_corners", "c09_doubles", "c10_scale", "c11_bead", "c12_final"]
+const NEEDS_NEW_TOOL: Array[String] = ["c02_ones", "c05_pair", "c08_corners"]
+const BITES_ON_PREVIOUS: Dictionary = {"c07_float": ["c06_hold", &"check_float"], "c10_scale": ["c09_doubles", &"check_scale"]}
 
 var balance: BalanceDef = load("res://data/balance.tres")
 var _rows: Array[String] = []
@@ -66,9 +68,19 @@ func test_rules_hold_for_every_authored_contract() -> void:
 				run.verdict.payout, outcome.seconds, run.session.clock_s, fair.verdict.payout, rate, shown, solver_rate, ",".join(attempts)])
 
 
-func test_solver_campaign_runs_without_errors() -> void:
+func test_new_check_fails_the_previous_solver_design() -> void:
+	for id in BITES_ON_PREVIOUS:
+		var previous := _contract(BITES_ON_PREVIOUS[id][0])
+		var contract := _contract(id)
+		var design := _solve(previous).design
+		var readings := Inspection.readings(MassProps.compute(design, balance))
+		var passes := Inspection.check_passes(contract.inspector, readings, balance)
+		check_eq(passes.get(BITES_ON_PREVIOUS[id][1], true), false, "%s rule 4: the design for %s fails %s" % [id, previous.id, BITES_ON_PREVIOUS[id][1]])
+
+
+func test_solver_campaign_reaches_the_ending() -> void:
 	var result := CampaignRunner.run_solver(balance, 1)
 	for id in IDS:
 		check(result.payouts.has(StringName(id)), "the solver is paid %s" % id)
-	check_eq(result.stopped_at, &"c07_float", "stops at the first contract without a data file")
-	print("solver campaign c01-c06: $%d in %.0f s, %d attempts, caught %d" % [result.take, result.seconds, result.attempts, result.caught])
+	check(result.cleared, "the solver campaign reaches the ending")
+	print("solver campaign: $%d in %.0f s, %d attempts, caught %d" % [result.take, result.seconds, result.attempts, result.caught])

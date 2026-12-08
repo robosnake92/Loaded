@@ -216,6 +216,10 @@ func close_settings() -> void:
 		_set_state(back)
 
 
+func show_ending() -> void:
+	_set_state(State.ENDING)
+
+
 func to_title() -> void:
 	save_pending = true
 	_set_state(State.TITLE)

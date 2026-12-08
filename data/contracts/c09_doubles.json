@@ -1,0 +1,30 @@
+{
+  "id": "c09_doubles",
+  "inspector": "insp_chemist",
+  "rolls": 180,
+  "favour": [
+    {
+      "face": 1,
+      "paid_line": 18.0
+    },
+    {
+      "face": 6,
+      "paid_line": 18.0
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round"
+  ],
+  "new": "",
+  "client_key": "c09_client",
+  "bench_start": {
+    "tool": "tool_shave",
+    "face_toward_camera": 6,
+    "pulse": []
+  },
+  "hints": []
+}

@@ -87,7 +87,7 @@ decide the final numbers, and every change is logged in the GDD balance notes.
 - Hint: (1) at the scale gauge, on start: "Metal adds weight. Hollows and shaving take it away."
 - Teaches: mass must stay within the scale band.
 
-**`c11_bead`** — N 250 · favour 5 ≥ 18.5% · new `tool_counterweight`
+**`c11_bead`** — N 250 · favour 5 ≥ 18.5% · new `tool_counterweight` (rule 3 does not hold: see the GDD balance notes)
 - Client: "Fives, and the weight must match to the hundredth."
 - Bench start: the bead button pulses after the first shave or round.
 - Hint: (1) at the bead button: "A bead at the centre adds weight but doesn't move the dot."
@@ -140,7 +140,13 @@ Reference designs below are illustrative (the solver finds its own) and size the
   needs ≥ 540 s. Estimate × 1.5 = ~1270 s (21 min), a 1.57× margin over the gate.
 - Human first playthrough: solver time plus hovering, practice rolls, undo and reading
   (~+30 s per contract) plus a caught set or two ≈ 18–24 min.
-- Phase 5 records the measured `bot_seconds` per contract here and replaces the estimates.
+- **Measured** (`test_slow_contracts.gd`, solver, bench-level clock per contract, seed 1): c01 74.0 s,
+  c02 46.2, c03 45.2, c04 30.4, c05 51.1, c06 40.7, c07 66.8, c08 66.7, c09 71.7, c10 79.7,
+  c11 75.4, c12 71.4 — 719 s in total. `./playtime.sh` (seed 1, whole campaign through the cards,
+  one chance catch and its replayed set included) reports `bot_seconds` 794.0, so
+  `bot_seconds × 1.5` = 1191 ≥ 810 with a 1.47× margin; the gate passes without the depth reserve.
+  The estimates above stay as the authoring sizing; the measured figures are lower on the early
+  contracts and higher on the late ones.
 
 ## Depth reserve
 Pre-approved extra contracts, built **only** if `./playtime.sh` fails the gate after Phase 5 or

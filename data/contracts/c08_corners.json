@@ -1,0 +1,44 @@
+{
+  "id": "c08_corners",
+  "inspector": "insp_chemist",
+  "rolls": 150,
+  "favour": [
+    {
+      "face": 2,
+      "paid_line": 19.5
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round"
+  ],
+  "new": "tool_round",
+  "client_key": "c08_client",
+  "bench_start": {
+    "tool": "tool_round",
+    "face_toward_camera": 2,
+    "pulse": [
+      "edge_2_3",
+      "edge_2_4",
+      "edge_1_2",
+      "edge_2_6"
+    ]
+  },
+  "hints": [
+    {
+      "key": "c08_hint_1",
+      "anchor": "edge:edge_2_3",
+      "trigger": "start",
+      "dismiss": "hold_ended"
+    },
+    {
+      "key": "c08_hint_2",
+      "anchor": "band",
+      "trigger": "after_first:tool_round",
+      "dismiss": "timeout"
+    }
+  ]
+}

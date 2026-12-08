@@ -1,0 +1,34 @@
+{
+  "id": "c11_bead",
+  "inspector": "insp_commissioner",
+  "rolls": 250,
+  "favour": [
+    {
+      "face": 5,
+      "paid_line": 18.5
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round",
+    "tool_counterweight"
+  ],
+  "new": "tool_counterweight",
+  "client_key": "c11_client",
+  "bench_start": {
+    "tool": "tool_round",
+    "face_toward_camera": 5,
+    "pulse": []
+  },
+  "hints": [
+    {
+      "key": "c11_hint_1",
+      "anchor": "tool:tool_counterweight",
+      "trigger": "after_first:tool_round",
+      "dismiss": "timeout"
+    }
+  ]
+}

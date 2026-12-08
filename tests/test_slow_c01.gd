@@ -13,7 +13,6 @@ func test_solver_pays_c01_through_the_campaign() -> void:
 	var result := CampaignRunner.run_solver(balance, 1)
 	check(result.payouts.has(StringName(ID)), "the solver is paid c01")
 	check(result.take > 0, "a real payout: $%d" % result.take)
-	check_eq(result.stopped_at, &"c07_float", "stops at the first contract without a data file")
 	var contract := _contract()
 	check(result.seconds >= balance.arrival_s + balance.roll_base_s + balance.roll_per_roll_s * contract.rolls + balance.verdict_s,
 			"the clock includes the forced durations (%.1f s)" % result.seconds)

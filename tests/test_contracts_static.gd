@@ -8,6 +8,12 @@ const CATALOG := [
 	["c04_caliper", &"insp_machinist", 60, [4], [], "check_caliper"],
 	["c05_pair", &"insp_machinist", 80, [1, 6], [], "tool_shave"],
 	["c06_hold", &"insp_machinist", 100, [6], [1], "hold"],
+	["c07_float", &"insp_chemist", 120, [3], [], "check_float"],
+	["c08_corners", &"insp_chemist", 150, [2], [], "tool_round"],
+	["c09_doubles", &"insp_chemist", 180, [1, 6], [], ""],
+	["c10_scale", &"insp_commissioner", 200, [4], [], "check_scale"],
+	["c11_bead", &"insp_commissioner", 250, [5], [], "tool_counterweight"],
+	["c12_final", &"insp_commissioner", 300, [6], [1], ""],
 ]
 const ORDER: Array[String] = ["c01_sixes", "c02_ones", "c03_fives", "c04_caliper", "c05_pair", "c06_hold",
 		"c07_float", "c08_corners", "c09_doubles", "c10_scale", "c11_bead", "c12_final"]

@@ -74,8 +74,8 @@ func test_card_reaches_the_bench() -> void:
 
 func test_locked_card_returns_to_the_title() -> void:
 	var flow := FlowMachine.new(balance)
-	flow.new_game(1, &"c07_float")
-	check(flow.card_is_locked(), "c07 has no data file yet")
+	flow.new_game(1, &"c99_missing")
+	check(flow.card_is_locked(), "an id without a data file is locked")
 	check(not flow.confirm(), "accept does nothing on a locked card")
 	check(_escape_to_bench_or_title(flow) < LIMIT_S, "locked card -> title")
 	check_eq(flow.state, FlowMachine.State.TITLE, "title")

@@ -1,0 +1,33 @@
+{
+  "id": "c10_scale",
+  "inspector": "insp_commissioner",
+  "rolls": 200,
+  "favour": [
+    {
+      "face": 4,
+      "paid_line": 18.0
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round"
+  ],
+  "new": "check_scale",
+  "client_key": "c10_client",
+  "bench_start": {
+    "tool": "tool_drill",
+    "face_toward_camera": 4,
+    "pulse": []
+  },
+  "hints": [
+    {
+      "key": "c10_hint_1",
+      "anchor": "gauge:check_scale",
+      "trigger": "start",
+      "dismiss": "timeout"
+    }
+  ]
+}

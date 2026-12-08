@@ -374,3 +374,39 @@ The solver clears c01–c06 in one campaign run: $1927 in 290 s, no catches. The
 to drill the opposite face and pour metal after the c02 hint text changed; it still fails c06 (its
 greedy drilling pushes the ones under the floor and its undo rule stops it) and one c05 seed.
 Reported, not tuned toward.
+
+### 2026-12-08 — Contracts 7–12: paid lines, rules 3 and 4, bot table
+`DesignSearch` with no lines to meet climbs less well than with a target (it returned 18.2 for
+`c10_scale` where a target of 17.7 gave a design at 20.4), so "best" below is the highest common
+line the search can still meet (bisected, `.orch/p5_best.gd`).
+| Contract | Best (all tools) | Rule 5 | Paid line set | Why |
+|---|---|---|---|---|
+| `c07_float` | face 3 19.21 | 17.5 | 17.7 | rule 2 floor beats rule 5 |
+| `c08_corners` | face 2 20.64 (19.25 without rounding) | 19.0 | 19.5 | rule 3: 19.5 sits above what the tools before it reach |
+| `c09_doubles` | 1 and 6 common 19.75 | 18.0 | 18.0 | rule 5 |
+| `c10_scale` | face 4 19.61 | 18.0 | 18.0 | rule 5 |
+| `c11_bead` | face 5 20.01 (same without beads) | 18.5 | 18.5 | rule 5 |
+| `c12_final` | face 6 18.41 with ones at 16.0 | 16.5 | 17.7 | rule 2 floor |
+- **Rule 3 does not hold for `c11_bead`.** Both with and without the counterweight the search is
+  limited by the catch-risk cap (≈ 20% at N = 250), not by the scale: it sits at the scale floor
+  (5.276 g) either way, and beads (tried at lines 20.5 and 21.5) do not raise what is reachable.
+  The relaxed form of the rule (+1.0 pt) fails for the same reason. The bead stays: it lets a
+  player restore the scale reading after hollows and shaving, which removes a failure mode, but
+  it is not required for the paid line. Logged in `idea.md` for the owner.
+- **Rule 4 holds**: the solver design for `c06_hold` fails the float check of `c07_float`, and the
+  design for `c09_doubles` fails the scale of `c10_scale` (`test_new_check_fails_the_previous_solver_design`).
+- Rule 7 and rule 6 hold on every contract (`test_slow_contracts.gd`).
+
+`test_slow_contracts.gd` output for the new contracts (solver, seed 1; novice 3 seeds):
+| Contract | Edge pts | Risk | Payout | Solver bench s | Fair $ | Overload caught / shown | Solver caught | Novice attempts |
+|---|---|---|---|---|---|---|---|---|
+| `c07_float` | 2.58 | 0.027 | 310 | 66.8 | 0 | 1.000 / 1.000 | 0.022 | 1, 1, 1 |
+| `c08_corners` | 3.95 | 0.077 | 473 | 66.7 | 0 | 1.000 / 1.000 | 0.066 | 2, 1, 1 |
+| `c09_doubles` | 6.24 | 0.079 | 749 | 71.7 | 0 | 1.000 / 1.000 | 0.078 | 1, 5x, 5x |
+| `c10_scale` | 3.74 | 0.076 | 749 | 79.7 | 0 | 1.000 / 1.000 | 0.090 | 1, 1, 1 |
+| `c11_bead` | 3.30 | 0.078 | 660 | 75.4 | 0 | 1.000 / 1.000 | 0.084 | 1, 1, 1 |
+| `c12_final` | 3.02 | 0.078 | 605 | 71.4 | 0 | 1.000 / 1.000 | 0.074 | 5x, 5x, 5x |
+`./playtime.sh` (seed 1): `{"bot_seconds":794.0,"cleared":true,"novice":{"attempts":[1,2,1,1,1,5,1,1,5,1,1,5],"cleared":9,"units":12}}`.
+The solver finishes in 794 s with one chance catch. The novice clears 9 of 12 and fails c06, c09 and
+c12 in five attempts (the contracts with a hold floor or a pair of faces under the Chemist's band).
+Reported, not tuned toward.

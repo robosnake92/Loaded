@@ -199,7 +199,7 @@ func _drill_and_fill(controller: BenchController, obs: BenchObservation) -> Dict
 			continue
 		for site in DieGeometry.sites_of_face(DieGeometry.opposite(face)):
 			var key := "tool_fill|%s" % site
-			if controller.session.design.depth_of(site) <= 0.0 and not _bad.has(key):
+			if not obs.cavity_sites.has(site) and not _bad.has(key):
 				return {"tool": &"tool_fill", "target": site, "drill_first": true}
 	return {}
 
@@ -232,7 +232,7 @@ func _candidates(controller: BenchController, obs: BenchObservation) -> Array[Di
 				out.append({"tool": &"tool_drill", "target": site})
 		if contract.has_tool(&"tool_fill"):
 			for site in DieGeometry.sites_of_face(DieGeometry.opposite(face)):
-				if controller.session.design.depth_of(site) > 0.0:
+				if obs.cavity_sites.has(site):
 					out.append({"tool": &"tool_fill", "target": site})
 		if contract.has_tool(&"tool_shave"):
 			out.append({"tool": &"tool_shave", "target": DieGeometry.face_id(face)})

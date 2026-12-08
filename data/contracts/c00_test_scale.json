@@ -1,0 +1,23 @@
+{
+  "id": "c00_test_scale",
+  "inspector": "insp_commissioner",
+  "rolls": 300,
+  "favour": [
+    {
+      "face": 4,
+      "paid_line": 18.0
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round",
+    "tool_counterweight"
+  ],
+  "new": "",
+  "client_key": "",
+  "bench_start": {},
+  "hints": []
+}

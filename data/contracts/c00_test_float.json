@@ -1,0 +1,23 @@
+{
+  "id": "c00_test_float",
+  "inspector": "insp_chemist",
+  "rolls": 150,
+  "favour": [
+    {
+      "face": 3,
+      "paid_line": 19.0
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round",
+    "tool_counterweight"
+  ],
+  "new": "",
+  "client_key": "",
+  "bench_start": {},
+  "hints": []
+}

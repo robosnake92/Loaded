@@ -110,7 +110,7 @@ the same scheme.
 ### Tools (decided; numbers tunable)
 | Tool | Target | Effect | Rate / step | Limits |
 |---|---|---|---|---|
-| `tool_drill` | a pip site | Bores a cylinder (diameter 2.8 mm) straight in from under the pip; depth grows while held | 1.0 mm/s | Depth 0–7.0 mm. Stops when the bore would come within 0.6 mm of another cavity (the blocking cavity flashes red, line: "The drill stops: another cavity is too close.") |
+| `tool_drill` | a pip site | Bores a cylinder (diameter 2.8 mm) straight in from under the pip; depth grows while held | 1.0 mm/s | Depth 0–7.0 mm. Stops when the bore would come within 0.6 mm of another cavity (the blocking cavity flashes red, line: "The drill stops: another cavity is too close."). A filled cavity cannot be drilled deeper (`site_filled`); it can be refilled with another material |
 | `tool_fill` | a drilled site | Fills the whole cavity with the selected material: `fill_empty`, `fill_lead`, `fill_tungsten` | 1.5 s pour per click | Only drilled sites |
 | `tool_shave` | a face | Sands the face flat, moving its plane inward while held | 0.02 mm/s | 0–0.40 mm per face |
 | `tool_round` | an edge | Rounds the edge to a radius that grows while held | 0.15 mm/s | Radius 0–1.0 mm |
@@ -289,4 +289,34 @@ the Commissioner). Systems never depend on theme text.
 
 ## Balance notes
 Record each tuning change to `data/balance.tres` and the contract JSON files here, with its date
-and the data behind it. Empty until Phase 1 calibrates.
+and the data behind it.
+
+### 2026-12-08 — Phase 1 calibration
+The starting constants (β = 1.2, γ = 4.0, tool limits as in the tools table) already meet every
+calibration target, so no constant changed and the linear-feature fallback was not needed.
+`godot --headless --audio-driver Dummy -s scripts/tools/calibrate.gd` prints:
+| Case | Result | Target |
+|---|---|---|
+| K0 fair | max \|p − 1/6\| = 0 | within 1e-9 |
+| K1 drill | p6 = 19.19 % | 18.5–20.5 % |
+| K2 fill | p6 = 27.97 % | 24–32 % |
+| K3 flat | p1 + p6 gain = 2.79 pts | 2.0–4.0 pts |
+| K4 round | p2 gain = 4.07 pts | 1.5–4.5 pts |
+K5 (24 rotations of 5 random designs, cavities included) and K6 (every `face_6` pip in 0.5 mm
+steps, with the other pips empty and at 3.5 mm) hold in `tests/test_model.gd`. K4 sits close to
+the top of its range: rounding is strong. Revisit if Phase 4 finds `c08_corners` too easy.
+
+Drill collisions use the solid distance between bores (axis distance minus both radii for crossing
+bores, lateral and end gaps for parallel ones). Facing bores on opposite faces may meet to a 2 mm
+web (7 mm + 7 mm), which the rule allows.
+
+### 2026-12-08 — Fixture paid lines (rule 5)
+The solver's best edge at risk ≤ 8 % with no paid line, minus 1.5 pts, rounded down to 0.5 %:
+| Fixture | Best (solver) | Paid line |
+|---|---|---|
+| `c00_test_rolls` | p6 = 23.95 % (risk 7.6 %) | 6 ≥ 22.0 % |
+| `c00_test_caliper` | p1 = 19.95 %, p6 = 20.24 % (risk 8.0 %) | 1 ≥ 18.0 %, 6 ≥ 18.0 % |
+| `c00_test_float` | p3 = 20.55 % (risk 7.7 %) | 3 ≥ 19.0 % |
+| `c00_test_scale` | p4 = 19.70 % (risk 7.8 %) | 4 ≥ 18.0 % |
+The fixtures are not shipped; the real contracts' lines get the same treatment in Phases 4–5.
+Solve times are 0.6–2.0 s per fixture against the 20 s budget.

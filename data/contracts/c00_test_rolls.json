@@ -1,0 +1,23 @@
+{
+  "id": "c00_test_rolls",
+  "inspector": "insp_floor",
+  "rolls": 50,
+  "favour": [
+    {
+      "face": 6,
+      "paid_line": 22.0
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round",
+    "tool_counterweight"
+  ],
+  "new": "",
+  "client_key": "",
+  "bench_start": {},
+  "hints": []
+}

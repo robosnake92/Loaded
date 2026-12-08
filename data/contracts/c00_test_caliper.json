@@ -1,0 +1,27 @@
+{
+  "id": "c00_test_caliper",
+  "inspector": "insp_machinist",
+  "rolls": 100,
+  "favour": [
+    {
+      "face": 1,
+      "paid_line": 18.0
+    },
+    {
+      "face": 6,
+      "paid_line": 18.0
+    }
+  ],
+  "hold": [],
+  "tools": [
+    "tool_drill",
+    "tool_fill",
+    "tool_shave",
+    "tool_round",
+    "tool_counterweight"
+  ],
+  "new": "",
+  "client_key": "",
+  "bench_start": {},
+  "hints": []
+}

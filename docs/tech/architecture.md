@@ -73,7 +73,10 @@ scripts/
   tools/
     playtime.gd             # SceneTree script behind playtime.sh
     bot_report.gd           # per-contract solver/novice/fair/overload table
-    calibrate.gd            # prints K0-K6 values
+    calibrate.gd            # prints K0-K6 and timings
+    calibration.gd          # K1-K4 designs and report, shared with tests
+    solve_fixtures.gd       # best reachable edge per fixture (sets paid lines)
+    mesh_sheet.gd           # dev capture scene: blank, x-ray and shaped dice values
 tests/
   run_all.gd  test_case.gd  test_*.gd   # test_slow_*.gd run only with --slow
 tools/
@@ -170,10 +173,11 @@ floor in (16.67, 40), tools from the catalog, hint anchors from the anchor list
 ## Model details
 
 ### `DieDesign`
-- `shave: PackedFloat64Array[6]` (index = face − 1), `round: Dictionary edge_id -> radius`,
+- `shave: PackedFloat64Array[6]` (index = face − 1), `rounds: Dictionary edge_id -> radius`,
   `cavities: Dictionary site_id -> {depth: float, fill: StringName}`, `beads: int`.
-- `duplicate()`, `to_dict()` / `from_dict()` (used by fixtures, captures and solver output),
-  `apply_symmetry(perm)` for test K5.
+- `duplicate()`, `is_equal()`, `to_dict()` / `from_dict()` (used by fixtures, captures and solver
+  output). Test K5 rotates the parts instead (`MassProps.cavity_parts`, `DieGeometry.rotations()`),
+  because a rotated pip layout does not map onto the site table.
 
 ### `MassProps.compute(design, balance) -> MassResult`
 Implements `game-design.md` "Mass properties": mass, `com`, `centroid`, `widths`, and
@@ -186,8 +190,10 @@ record the switch and why here.
 
 ### `Inspection`
 - `band(n, z) -> Vector2i` (lo, hi).
-- `pass_probability(p, n, lo, hi) -> float`: DP over faces in log space (probed at 6.7 ms for
-  N = 300 in GDScript).
+- `pass_probability(p, n, lo, hi) -> float`: independent Poisson counts with means n·pᵢ,
+  truncated to the band and convolved over the six faces, divided by P(Poisson(n) = n). This
+  equals the multinomial probability exactly and stays in linear space. `approx_roll_risk` is a
+  normal approximation used only inside solver search loops.
 - `readings(mass, balance) -> Dictionary` and `check_passes(inspector, readings) -> Dictionary`.
 - `catch_risk(p, n, inspector, readings) -> float`: 1.0 if any active check fails, else
   `1 − pass_probability`.
@@ -282,14 +288,15 @@ favoured face F to max depth and fills them with tungsten (ignoring collisions i
 change. Flags that suppress writes: `--headless` runs, `--capture`, `--bot`, `--progress`.
 Settings: master volume, fullscreen (desktop only), x-ray default.
 
-## Performance budgets (measured in Phase 1, recorded here)
-| Operation | Budget |
-|---|---|
-| `MassProps` + `FaceModel` | ≤ 0.5 ms |
-| `catch_risk` at N = 300 | ≤ 10 ms (probe: 6.7 ms) |
-| `DieMeshBuilder` | ≤ 2 ms |
-| `DesignSearch` per contract | ≤ 20 s headless |
-| `playtime.sh` total | ≤ 10 min |
+## Performance budgets (measured in Phase 1)
+Measured with `scripts/tools/calibrate.gd` and `scenes/mesh_sheet.tscn` on the dev machine:
+| Operation | Budget | Measured |
+|---|---|---|
+| `MassProps` + `FaceModel` | ≤ 0.5 ms | 0.04 ms |
+| `catch_risk` at N = 300 | ≤ 10 ms | 0.6 ms (exact, band 31–69) |
+| `DieMeshBuilder` | ≤ 2 ms | 0.8 ms |
+| `DesignSearch` per contract | ≤ 20 s headless | 0.6–2.0 s (fixtures) |
+| `playtime.sh` total | ≤ 10 min | not built yet |
 
 ## Verification tooling
 - **Headless tests:** `tests/run_all.gd` discovers `tests/test_*.gd` (skips `test_slow_*`

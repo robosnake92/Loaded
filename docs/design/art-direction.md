@@ -21,7 +21,7 @@ ledger meets a jeweller's bench.
 
 ## The die
 - Mesh rebuilt from the design on every change (`DieMeshBuilder`): a box whose face planes move
-  with shaving, edges as quarter-cylinder strips with their own radius (8 segments), corners
+  with shaving, edges as quarter-cylinder strips with their own radius (5 segments), corners
   closed with a triangle fan between the strip ends. Shaving is drawn exaggerated ×5 (tunable
   `shave_visual_gain`) so a 0.1 mm flat is visible; rounding is drawn at true size.
 - Pips: dark inset discs (diameter 2.8 mm, recessed 0.3 mm), never altered by any tool.

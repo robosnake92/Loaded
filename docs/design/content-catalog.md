@@ -140,7 +140,9 @@ if the play-time gate fails.
 | `c00_test_float` | `insp_chemist` | 150 | 3 | all five |
 | `c00_test_scale` | `insp_commissioner` | 300 | 4 | all five |
 
-Paid lines for fixtures are set in Phase 1 from the solver (rule 5 in `contracts.md`).
+Paid lines (rule 5 in `contracts.md`, from the solver): `c00_test_rolls` 6 ≥ 22.0, `c00_test_caliper`
+1 ≥ 18.0 and 6 ≥ 18.0, `c00_test_float` 3 ≥ 19.0, `c00_test_scale` 4 ≥ 18.0. Derivation in the
+GDD balance notes.
 
 ## Scenes
 Three scene files: `scenes/title.tscn`, `scenes/bench.tscn`, `scenes/ending.tscn`. The contract

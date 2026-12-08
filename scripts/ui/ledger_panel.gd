@@ -21,6 +21,8 @@ var observation: BenchObservation
 var inspector_name := ""
 var reset_pending := false
 var result_line := ""
+var heading_override := ""
+var _locked := false
 
 var _chart := OddsChart.new()
 var _gauges := Gauges.new()
@@ -55,9 +57,31 @@ func set_observation(obs: BenchObservation, pending_reset: bool) -> void:
 	reset_pending = pending_reset
 	_chart.set_observation(obs)
 	_gauges.set_observation(obs)
-	_undo.disabled = not obs.can_undo
+	_undo.disabled = _locked or not obs.can_undo
 	_reset.text = Strings.BUTTON_RESET_CONFIRM if pending_reset else Strings.BUTTON_RESET
 	queue_redraw()
+
+
+func set_locked(locked: bool) -> void:
+	_locked = locked
+	for button: Button in [_undo, _reset, _xray, _practice, _submit]:
+		button.disabled = locked
+	if not locked and observation != null:
+		_undo.disabled = not observation.can_undo
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if locked else Control.MOUSE_FILTER_STOP
+
+
+func anchor_point(anchor: String) -> Vector2:
+	var parts := anchor.split(":")
+	var face := int(parts[1]) if parts.size() > 1 and parts[1].is_valid_int() else 0
+	match parts[0]:
+		"gauge":
+			var row := _gauges.row_rect(StringName(parts[1]))
+			return _gauges.position + row.position + Vector2(row.size.x * 0.5, row.size.y * 0.5) if row.size != Vector2.ZERO else Vector2.INF
+		"bar", "paid_line", "hold_floor", "band":
+			var point := _chart.anchor_point(parts[0], face)
+			return _chart.position + point if point != Vector2.INF else Vector2.INF
+	return Vector2.INF
 
 
 func _layout() -> void:
@@ -94,7 +118,7 @@ func _draw() -> void:
 	var heading := Strings.CHART_HEADING
 	var subline := "%s, %d rolls" % [inspector_name, observation.rolls]
 	if observation.tally_active:
-		heading = Strings.PRACTICE_HEADING
+		heading = Strings.PRACTICE_HEADING if heading_override.is_empty() else heading_override
 		subline = Strings.ROLL_COUNT % [observation.tally_shown, observation.rolls]
 		if observation.tally_done and not observation.tally_out.is_empty():
 			var face: int = observation.tally_out[0]

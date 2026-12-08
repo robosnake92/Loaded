@@ -31,6 +31,7 @@ var tally_done := false
 var tally_out: Array[int] = []
 var can_undo := false
 var xray := true
+var miss_face := 0
 
 
 static func round_pct(fraction: float) -> float:
@@ -181,11 +182,11 @@ func _fill_payout(session: BenchSession, p: PackedFloat64Array) -> void:
 	lines_met = true
 	var missed := ""
 	for entry in contract.favour:
-		if p[int(entry["face"]) - 1] * 100.0 < float(entry["paid_line"]) - 1e-9:
+		if not Verdict.meets(p[int(entry["face"]) - 1], float(entry["paid_line"])):
 			lines_met = false
 			missed = Strings.WARN_PAID_LINE % int(entry["face"])
 	for entry in contract.hold:
-		if p[int(entry["face"]) - 1] * 100.0 < float(entry["floor"]) - 1e-9:
+		if not Verdict.meets(p[int(entry["face"]) - 1], float(entry["floor"])):
 			lines_met = false
 			missed = Strings.WARN_FLOOR % int(entry["face"])
 	payout = Verdict.payout_for(Verdict.edge_points(p, contract), contract, session.balance) if lines_met else 0

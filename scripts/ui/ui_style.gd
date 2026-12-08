@@ -48,6 +48,21 @@ static func font_figures_bold() -> Font:
 	return _figures_bold
 
 
+# Greedy word wrap into lines no wider than `width`.
+static func wrap(font: Font, text: String, font_size: int, width: float) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var line := ""
+	for word in text.split(" "):
+		var candidate := word if line.is_empty() else line + " " + word
+		if not line.is_empty() and font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+			lines.append(line)
+			line = word
+		else:
+			line = candidate
+	lines.append(line)
+	return lines
+
+
 static func style_button(button: Button, size_px: int = 16) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_override("font", font_ledger())

@@ -57,3 +57,35 @@ func test_hint_validation() -> void:
 	var bad_dismiss := _valid()
 	bad_dismiss["hints"] = [{"key": "h", "anchor": "band", "trigger": "start", "dismiss": "never"}]
 	check(not ContractDef.from_dict(bad_dismiss, balance).errors.is_empty(), "bad dismissal")
+
+
+func test_c01_is_authored_to_the_catalog() -> void:
+	var def := ContractDef.load_file("res://data/contracts/c01_sixes.json", balance)
+	check(def.errors.is_empty(), "c01 loads clean: %s" % "; ".join(def.errors))
+	check_eq(def.inspector, &"insp_floor", "inspector")
+	check_eq(def.rolls, 30, "rolls")
+	check_eq(def.favour.size(), 1, "one favoured face")
+	check_eq(int(def.favour[0]["face"]), 6, "face 6")
+	check_near(float(def.favour[0]["paid_line"]), 18.0, 1e-9, "paid line")
+	check_eq(def.tools, [&"tool_drill"] as Array[StringName], "only the drill")
+	check_eq(def.hints.size(), 3, "three hints")
+	check(Strings.CLIENT_LINES.has(def.client_key), "client line exists")
+	check(str(Strings.CLIENT_LINES[def.client_key]).length() < 70, "client line under 70 characters")
+	for hint in def.hints:
+		check(Strings.HINTS.has(hint["key"]), "text for %s" % hint["key"])
+		check(str(Strings.HINTS[hint["key"]]).length() < 60, "%s under 60 characters" % hint["key"])
+	check_eq(def.bench_start["pulse"].size(), 6, "six pulsing pips")
+	for site in def.bench_start["pulse"]:
+		check(DieGeometry.is_site(StringName(site)), "%s is a pip site" % site)
+
+
+func test_order_entries_load_or_are_locked() -> void:
+	var seen := 0
+	for id in Campaign.load_order():
+		var path := "res://data/contracts/%s.json" % id
+		if FileAccess.file_exists(path):
+			seen += 1
+			var def := ContractDef.load_file(path, balance)
+			check(def.errors.is_empty(), "%s loads clean" % id)
+			check_eq(def.id, id, "%s id matches its file" % id)
+	check(seen >= 1, "at least one ordered contract is authored")

@@ -45,7 +45,7 @@ IDs are `edge_<a>_<b>` with a < b, for the 12 pairs of adjacent faces:
 ## Tools
 | ID | Key | Target kind | Step for preview | Rate | Limit | First contract |
 |---|---|---|---|---|---|---|
-| `tool_drill` | 1 | pip site | +1.0 mm | 1.0 mm/s | 7.0 mm depth; 0.6 mm wall to other cavities | `c01_sixes` |
+| `tool_drill` | 1 | pip site | +3.0 mm | 1.0 mm/s | 7.0 mm depth; 0.6 mm wall to other cavities | `c01_sixes` |
 | `tool_fill` | 2 | drilled pip site | selected material | 1.5 s per pour | drilled sites only | `c02_ones` |
 | `tool_shave` | 3 | face | +0.05 mm | 0.02 mm/s | 0.40 mm per face | `c05_pair` |
 | `tool_round` | 4 | edge | +0.25 mm | 0.15 mm/s | 1.0 mm radius | `c08_corners` |

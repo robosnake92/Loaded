@@ -15,6 +15,15 @@ func set_observation(obs: BenchObservation) -> void:
 	queue_redraw()
 
 
+# The row of a gauge in this control's coordinates (empty when the gauge is not shown).
+func row_rect(check: StringName) -> Rect2:
+	if observation != null:
+		for i in observation.gauges.size():
+			if observation.gauges[i]["check"] == check:
+				return Rect2(0.0, ROW_HEIGHT * float(i), size.x, ROW_HEIGHT)
+	return Rect2()
+
+
 func _draw() -> void:
 	if observation == null:
 		return

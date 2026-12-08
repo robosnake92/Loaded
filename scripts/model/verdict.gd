@@ -15,6 +15,11 @@ class Result extends RefCounted:
 	var probabilities := PackedFloat64Array()
 
 
+# A paid line or floor is met when the probability, rounded as the chart draws it (0.1 pt), reaches it.
+static func meets(probability: float, line_percent: float) -> bool:
+	return snappedf(probability * 100.0, 0.1) >= line_percent - 1e-9
+
+
 static func edge_points(p: PackedFloat64Array, contract: ContractDef) -> float:
 	var total := 0.0
 	for entry in contract.favour:
@@ -60,14 +65,14 @@ static func result_for(p: PackedFloat64Array, mass: MassProps.Result, contract: 
 
 	for entry in contract.favour:
 		var face: int = entry["face"]
-		if p[face - 1] * 100.0 < float(entry["paid_line"]):
+		if not meets(p[face - 1], float(entry["paid_line"])):
 			out.kind = UNPAID
 			out.cause = &"cause_paid_line"
 			out.face = face
 			return out
 	for entry in contract.hold:
 		var face: int = entry["face"]
-		if p[face - 1] * 100.0 < float(entry["floor"]):
+		if not meets(p[face - 1], float(entry["floor"])):
 			out.kind = UNPAID
 			out.cause = &"cause_hold_floor"
 			out.face = face

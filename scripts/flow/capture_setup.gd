@@ -2,7 +2,7 @@ class_name CaptureSetup extends RefCounted
 
 
 # Applies the bench-state flags of a capture run to a controller before the first frame:
-# `--design <json>`, `--do "drill:pip_6_1:3,fill:pip_6_1:fill_lead,shave:face_2:0.2,round:edge_2_3:1,bead:2"`,
+# `--design <json>`, `--do "drill:pip_6_1:3,fill:pip_6_1:fill_lead,shave:face_2:0.2,round:edge_2_3:1,bead:2,hold:pip_6_2:2"`,
 # `--tool <id>`, `--hover <target>`, `--xray on|off`, `--advance <seconds>`, `--practice [<nth roll>]`.
 static func apply(controller: BenchController, args: Dictionary) -> void:
 	if args.has("design"):
@@ -55,3 +55,12 @@ static func _run_step(controller: BenchController, parts: PackedStringArray) -> 
 				session.apply(BenchCommand.bead_add())
 		"undo":
 			session.apply(BenchCommand.undo())
+		"hold":
+			controller.select_tool(StringName(parts[3]) if parts.size() > 3 else &"tool_drill")
+			controller.set_target(StringName(parts[1]))
+			controller.hold_begin()
+			var left := float(parts[2])
+			while left > 0.0:
+				controller.tick(minf(left, 0.05))
+				left -= 0.05
+			controller.hold_end()

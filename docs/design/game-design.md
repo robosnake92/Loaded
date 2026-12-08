@@ -179,6 +179,8 @@ the balance notes):
 - A contract **favours** one or two faces. Each favoured face has a **paid line** (a probability,
   e.g. 19.0%). A contract may also name a **hold** face with a **floor** (e.g. 1 must stay at or
   above 16.0%).
+- A line is met when the probability **as the chart draws it** (rounded to 0.1 pt) reaches it, so a bar
+  that reads 18.0% against an 18.0% line is paid. What is drawn is what is judged.
 - **Edge** = Σ over favoured faces of (p_f − 1/6), in percentage points, from the true model
   probabilities.
 - **Payout** = rate × edge, rounded to the nearest dollar, if every favoured face is at or above
@@ -237,7 +239,7 @@ The sequence stops at the first failing check, so getting caught is quicker than
   pre-selected, its valid targets pulse, and a one-line hint sits next to the target, not on a
   card. Hints are in `contracts.md`.
 - **Hover preview:** with a tool selected, hovering a target draws ghost bars on the chart showing
-  the probabilities after one step (+1 mm drill, the selected fill, +0.05 mm shave, +0.25 mm
+  the probabilities after one step (+3 mm drill, the selected fill, +0.05 mm shave, +0.25 mm
   round, +1 bead), with a small up/down arrow on each bar that would move by 0.1 pt or more. This
   teaches every tool by showing, never by rule text.
 - The centre-of-mass dot and centre cross are visible from contract 1 (x-ray on by default).
@@ -327,3 +329,15 @@ The solver's best edge at risk ≤ 8 % with no paid line, minus 1.5 pts, rounded
 | `c00_test_scale` | p4 = 19.70 % (risk 7.8 %) | 4 ≥ 18.0 % |
 The fixtures are not shipped; the real contracts' lines get the same treatment in Phases 4–5.
 Solve times are 0.6–2.0 s per fixture against the 20 s budget.
+
+### 2026-12-08 — Drill preview step
+A single 1 mm drill step moves a face by 0.07 pts (0.29 pts at the full 7 mm), which rounds away on
+the chart: the hover ghost looked identical to the live bar and drew no arrow, so the first tool
+taught nothing on hover. `preview_step` for `tool_drill` is now 3.0 mm (0.18 pts, a visible ghost and
+an arrow). Shave (0.05 mm) and round (0.25 mm) steps already move a bar by more than 0.1 pt.
+
+### 2026-12-08 — Lines judged on the drawn percent
+The first novice-bot runs on `c01_sixes` showed a bar reading "18.0%" against an 18.0% paid line that
+the verdict still called unpaid (the true value was 17.96%). `Verdict.meets` now judges paid lines and
+hold floors on the probability rounded to 0.1 pt, as the chart draws it; payout and edge still use the
+exact probabilities. The solver's search stays stricter (it requires the unrounded value).

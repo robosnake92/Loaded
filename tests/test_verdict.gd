@@ -95,3 +95,10 @@ func test_hold_floor_cause() -> void:
 	check_eq(out.kind, Verdict.UNPAID, "unpaid")
 	check_eq(out.cause, &"cause_hold_floor", "hold floor named")
 	check_eq(out.face, 1, "on the ones")
+
+
+func test_lines_are_judged_on_the_displayed_percent() -> void:
+	check(Verdict.meets(0.1796, 18.0), "17.96% is drawn as 18.0% and meets an 18.0% line")
+	check(not Verdict.meets(0.1794, 18.0), "17.94% is drawn as 17.9% and misses it")
+	check(Verdict.meets(0.18, 18.0), "exactly on the line")
+	check(Verdict.meets(0.1750, 17.5), "a half-percent line")

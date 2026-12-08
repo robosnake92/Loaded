@@ -23,7 +23,7 @@ class_name BalanceDef extends Resource
 @export var bead_mass_g: float = 0.05
 @export var bead_s: float = 2.0
 @export var bead_max: int = 8
-@export var preview_step: Dictionary = {&"tool_drill": 1.0, &"tool_shave": 0.05, &"tool_round": 0.25, &"tool_counterweight": 1.0}
+@export var preview_step: Dictionary = {&"tool_drill": 3.0, &"tool_shave": 0.05, &"tool_round": 0.25, &"tool_counterweight": 1.0}
 
 @export_group("Checks")
 @export var band_z: float = 3.0

@@ -1,0 +1,17 @@
+{
+  "id": "c01_sixes",
+  "inspector": "insp_floor",
+  "rolls": 30,
+  "favour": [{"face": 6, "paid_line": 18.0}],
+  "hold": [],
+  "tools": ["tool_drill"],
+  "new": "tool_drill",
+  "client_key": "c01_client",
+  "bench_start": {"tool": "tool_drill", "face_toward_camera": 6,
+    "pulse": ["pip_6_1", "pip_6_2", "pip_6_3", "pip_6_4", "pip_6_5", "pip_6_6"]},
+  "hints": [
+    {"key": "c01_hint_1", "anchor": "pip:pip_6_2", "trigger": "start", "dismiss": "hold_ended"},
+    {"key": "c01_hint_2", "anchor": "com_dot", "trigger": "after_first:tool_drill", "dismiss": "dot_moved"},
+    {"key": "c01_hint_3", "anchor": "paid_line:6", "trigger": "crossed_paid_line", "dismiss": "design_changed"}
+  ]
+}

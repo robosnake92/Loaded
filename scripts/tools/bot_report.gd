@@ -1,6 +1,6 @@
 extends SceneTree
 
-const FIXTURES: Array[String] = ["c00_test_rolls", "c00_test_caliper", "c00_test_float", "c00_test_scale"]
+const FIXTURES: Array[String] = ["c01_sixes", "c00_test_rolls", "c00_test_caliper", "c00_test_float", "c00_test_scale"]
 
 
 func _initialize() -> void:

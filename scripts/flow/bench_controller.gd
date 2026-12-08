@@ -24,6 +24,10 @@ var result_line := ""
 var revision := 0
 var pulse: Array[StringName] = []
 var bead_hover := 0
+var hold_count := 0
+var design_changes := 0
+var _uses: Dictionary = {}
+var _hold_started_amount := 0.0
 
 var holding := false
 var hold_amount := 0.0
@@ -49,6 +53,11 @@ func _init(contract_in: ContractDef, balance_in: BalanceDef) -> void:
 		tool = contract.tools[0]
 	for entry in contract.bench_start.get("pulse", []):
 		pulse.append(StringName(str(entry)))
+
+
+# How many times the tool has changed the die (a hold that moved something, a pour, a bead).
+func use_count(id: StringName) -> int:
+	return int(_uses.get(id, 0))
 
 
 func practice_active() -> bool:
@@ -144,8 +153,9 @@ func hold_begin() -> void:
 	blocked_target = &""
 	message = ""
 	hold_amount = _current_amount(_hold_target)
+	_hold_started_amount = hold_amount
 	session.begin_group()
-	_end_practice()
+	end_practice()
 	_touch()
 
 
@@ -154,6 +164,9 @@ func hold_end() -> void:
 		return
 	holding = false
 	session.end_group()
+	hold_count += 1
+	if absf(_current_amount(_hold_target) - _hold_started_amount) > FIT_TOLERANCE:
+		_note_use(tool)
 	_touch()
 
 
@@ -168,7 +181,7 @@ func tick(delta: float) -> void:
 	if _practice_active:
 		_practice_s += delta
 		if _practice_s >= _practice_total_s + balance.practice_linger_s:
-			_end_practice()
+			end_practice()
 		_touch()
 
 
@@ -176,12 +189,35 @@ func bead(step: int) -> void:
 	hold_end()
 	var outcome := session.apply(BenchCommand.bead_add() if step > 0 else BenchCommand.bead_remove())
 	if outcome.ok:
+		_note_use(&"tool_counterweight")
 		_after_change()
 		message = ""
 	else:
 		blocked_target = &""
 		_say(Strings.MSG_BEADS_FULL if step > 0 else Strings.MSG_NO_BEADS)
 	_touch()
+
+
+# Applies a whole command at once (bots), as one undo step.
+func run_command(cmd: BenchCommand) -> BenchSession.ApplyResult:
+	hold_end()
+	var outcome := session.apply(cmd)
+	if outcome.ok:
+		_after_change()
+	_touch()
+	return outcome
+
+
+func practice_progress_s() -> float:
+	return _practice_s
+
+
+func practice_total_s() -> float:
+	return _practice_total_s
+
+
+func practice_rolls() -> PackedInt32Array:
+	return _practice_rolls
 
 
 func undo() -> void:
@@ -223,7 +259,7 @@ func practice_roll() -> void:
 
 func submit() -> Verdict.Result:
 	hold_end()
-	_end_practice()
+	end_practice()
 	var seed_value := Inspection.inspection_seed(contract.id, attempt, save_seed)
 	attempt += 1
 	var rolls := Inspection.roll(session.probabilities(), contract.rolls, seed_value)
@@ -405,6 +441,7 @@ func _limit_message() -> String:
 func _apply_fill() -> void:
 	var outcome := session.apply(BenchCommand.fill(target, material))
 	if outcome.ok:
+		_note_use(&"tool_fill")
 		_after_change()
 		message = ""
 	elif outcome.reason == "not_drilled":
@@ -446,14 +483,19 @@ func _preview_command() -> BenchCommand:
 	return null
 
 
+func _note_use(id: StringName) -> void:
+	_uses[id] = use_count(id) + 1
+
+
 func _after_change() -> void:
+	design_changes += 1
 	pulse.clear()
-	_end_practice()
+	end_practice()
 	result_line = ""
 	_touch()
 
 
-func _end_practice() -> void:
+func end_practice() -> void:
 	_practice_active = false
 
 

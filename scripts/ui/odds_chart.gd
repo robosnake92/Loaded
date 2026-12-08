@@ -25,6 +25,28 @@ func _axis_max() -> float:
 	return ceilf(top / 5.0) * 5.0
 
 
+# Where a chart element sits, in this control's coordinates: "bar", "paid_line", "hold_floor" for a
+# face, or "band" (face 0). Used to anchor hints.
+func anchor_point(kind: String, face: int) -> Vector2:
+	if observation == null:
+		return Vector2.INF
+	var width := size.x - LEFT - RIGHT_MARGIN
+	var base_y := size.y - LABEL_BAND
+	var scale_y := (base_y - TOP) / _axis_max()
+	var slot := width / 6.0
+	var centre_x := LEFT + slot * (float(face) - 0.5)
+	match kind:
+		"bar":
+			return Vector2(centre_x, base_y - observation.bar_percent(face) * scale_y)
+		"paid_line":
+			return Vector2(centre_x + slot * 0.31, base_y - observation.favoured_line(face) * scale_y)
+		"hold_floor":
+			return Vector2(centre_x + slot * 0.31, base_y - observation.hold_floor(face) * scale_y)
+		"band":
+			return Vector2(LEFT + width, base_y - (observation.band_high_pct + observation.band_low_pct) * 0.5 * scale_y)
+	return Vector2.INF
+
+
 func _draw() -> void:
 	if observation == null:
 		return
@@ -80,12 +102,17 @@ func _draw_bar(index: int, slot: float, base_y: float, scale_y: float, bold: Fon
 		draw_rect(ghost_rect, UiStyle.AMBER, false, 2.0)
 		ghost_top = base_y - ghost_h
 
+	var missed := observation.miss_face == face
 	if favoured:
 		var tick_y := base_y - observation.favoured_line(face) * scale_y
-		draw_line(Vector2(bar_x - 6.0, tick_y), Vector2(bar_x + bar_w + 6.0, tick_y), UiStyle.GOLD, 4.0)
+		draw_line(Vector2(bar_x - 6.0, tick_y), Vector2(bar_x + bar_w + 6.0, tick_y), UiStyle.RED_INK if missed else UiStyle.GOLD, 4.0)
+		if missed:
+			_draw_miss_marker(Vector2(bar_x + bar_w * 0.5, tick_y), bar_w)
 	if floor_value > 0.0:
 		var floor_y := base_y - floor_value * scale_y
 		draw_line(Vector2(bar_x - 6.0, floor_y), Vector2(bar_x + bar_w + 6.0, floor_y), UiStyle.RED_INK, 4.0)
+		if missed:
+			_draw_miss_marker(Vector2(bar_x + bar_w * 0.5, floor_y), bar_w)
 
 	var label := "%.1f%%" % value
 	var label_top := rect.position.y
@@ -100,6 +127,16 @@ func _draw_bar(index: int, slot: float, base_y: float, scale_y: float, bold: Fon
 		var arrow_y := minf(ghost_top, label_y - 18.0) - 16.0
 		_draw_arrow(Vector2(bar_x + bar_w * 0.5, arrow_y), observation.arrows[index])
 	_draw_pips(face, Vector2(bar_x + bar_w * 0.5, base_y + 16.0))
+
+
+func _draw_miss_marker(at: Vector2, bar_w: float) -> void:
+	var box := Rect2(at - Vector2(bar_w * 0.5 + 8.0, 12.0), Vector2(bar_w + 16.0, 24.0))
+	draw_rect(box, UiStyle.RED_INK, false, 3.0)
+	var label := Rect2(at + Vector2(-bar_w * 0.5 - 12.0, 16.0), Vector2(bar_w + 24.0, 22.0))
+	draw_rect(label, UiStyle.PAPER)
+	draw_rect(label, UiStyle.RED_INK, false, 2.0)
+	draw_string(UiStyle.font_figures_bold(), label.position + Vector2(0.0, 17.0), Strings.MISSED, HORIZONTAL_ALIGNMENT_CENTER,
+			label.size.x, 16, UiStyle.RED_INK)
 
 
 func _draw_arrow(centre: Vector2, direction: int) -> void:

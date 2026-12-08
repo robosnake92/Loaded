@@ -43,8 +43,10 @@ scripts/
     design_search.gd        # finds a design for a contract (solver brain)
     solver_bot.gd           # design -> ordered BenchCommands
     novice_bot.gd           # observation-only heuristic
+    solver_player.gd        # step-driven solver: clicks through a FlowMachine like a player
     scripted_bots.gd        # bot_fair, bot_overload
-    bot_runner.gd           # drives a Campaign headless with any bot; returns timings/results
+    bot_runner.gd           # bench-level run of a command list (timings, verdict, caught rate)
+    campaign_runner.gd      # drives a FlowMachine headless with the solver or the novice
   view/
     die_mesh_builder.gd     # DieDesign -> ArrayMesh (SurfaceTool)
     die_view.gd             # die, pips, x-ray cavities, CoM dot, centre cross, hover glow
@@ -60,16 +62,22 @@ scripts/
     bench_hud.gd            # take, clock, x-ray caption over the bench view
     ledger_panel.gd         # chart + risk + payout + gauges + buttons
     tool_tray.gd            # tools, material swatches, bead +/-
+    paper_panel.gd          # base of the paper-card panels (buttons, wrapped text)
     contract_card.gd
-    hint_layer.gd           # anchored one-line hints with triggers
-    verdict_panel.gd
-    title_screen.gd  ending_screen.gd  settings_menu.gd  pause_menu.gd
+    hint_layer.gd           # one anchored hint at a time: box, leader line, ring on the target
+    verdict_panel.gd        # stamp, cause lines, continue button; also the set-restart notice
+    title_screen.gd  settings_menu.gd  pause_menu.gd   # ending screen arrives with the full game
   flow/
     bench_controller.gd     # node-free bench logic: tool, target, hold, practice roll, reset confirm
     capture_setup.gd        # bench-state flags of a capture run (--do, --hover, --hold, ...)
     cli_args.gd             # parses the user args after `--`
     bench_scene.gd          # owns BenchController; phases: card -> bench -> inspection -> verdict
     inspection_sequence.gd  # timeline of the forced sequence (durations from balance)
+    flow_machine.gd         # node-free screen flow: title, card, bench, inspection, verdict, pause
+    flow_host.gd            # FlowMachine + settings/save + CLI start states + bot stepping
+    hint_tracker.gd         # which contract hint is showing, from triggers and dismissals
+    game_settings.gd        # volume, fullscreen, x-ray default
+    title_scene.gd          # title screen scene script
   autoload/
     game_flow.gd            # scene switching, Campaign + settings persistence, CLI flags
     sfx.gd                  # SFX bus, voice pool, loops
@@ -133,7 +141,7 @@ pour_s = 1.5
 shave_rate_mm_s = 0.02;  shave_max_mm = 0.40
 round_rate_mm_s = 0.15;  round_max_mm = 1.0
 bead_mass_g = 0.05;  bead_s = 2.0;  bead_max = 8
-preview_step = {tool_drill: 1.0, tool_shave: 0.05, tool_round: 0.25, tool_counterweight: 1}
+preview_step = {tool_drill: 3.0, tool_shave: 0.05, tool_round: 0.25, tool_counterweight: 1}
 # checks
 band_z = 3.0
 caliper_min_mm = 15.70;  float_max_mm = 0.15;  scale_g = 5.325;  scale_tol_g = 0.05
@@ -269,7 +277,7 @@ Reads only `BenchObservation`. Rules a first-time player could take from the hin
    exceeds `novice_undo_risk`.
 5. Submit when every favoured bar is at or above its paid line and the shown risk ≤
    `novice_submit_risk`, or after `novice_max_actions`, or when no candidate improves.
-Noise is seeded by (contract, attempt). It never calls `DesignSearch`, `FaceModel` or
+Noise is seeded by (contract, attempt, save seed). It never calls `DesignSearch`, `FaceModel` or
 `Inspection` directly.
 
 ### Scripted bots
@@ -298,6 +306,49 @@ favoured face F to max depth and fills them with tungsten (ignoring collisions i
 - `bench_scene.gd` builds the 3D bench, forwards pointer events (hover pick, hold, RMB orbit, wheel
   zoom) and key actions to the controller, and redraws the views when `revision` changes.
   `DebugCapture` still owns `--capture`; `CaptureSetup` applies the bench-state flags.
+
+## Flow, screens and bots
+- `FlowMachine` (`scripts/flow/`, node-free) is the single owner of where the player is: states
+  `TITLE`, `SETTINGS`, `CARD`, `BENCH`, `INSPECTION`, `VERDICT`, `RESTART`, `PAUSE`, `ENDING`. It holds the
+  `Campaign`, the current `ContractDef`, the `BenchController` (a fresh one per contract card; an unpaid
+  verdict returns to the same controller, so the die is kept), the `HintTracker`, the `InspectionSequence`
+  and the `Verdict.Result`. `tick(dt)` advances `campaign.clock_s` in every state except title, settings and
+  pause. `handle_action` routes `confirm` (the screen's primary button), `pause` (Esc) and, on the bench,
+  every bench action. Esc from any playing state opens the pause menu (Resume, Restart contract, Settings,
+  Title); Esc inside it or the settings returns; no state lacks a way back to the bench or the title.
+- `submit()` draws the inspection rolls with `Inspection.inspection_seed(contract, attempt, save_seed)`,
+  computes the verdict at once, records it in the `Campaign` (`Campaign.record`) and requests a save, then
+  builds the `InspectionSequence`; the sequence and verdict panel only show the result, so leaving through
+  the pause menu (Restart contract, Title) cannot dodge it. A caught
+  verdict goes `VERDICT -> RESTART (set_restart_s) -> CARD` of the set's first contract.
+- A contract whose data file is missing shows a locked card (Accept is disabled; the only way on is the
+  menu). `data/contract_order.json` lists all 12 ids; `Campaign.PLANNED_INSPECTORS` supplies the inspector of
+  a contract that has no file yet, so sets are known.
+- `InspectionSequence`: parts `rolls`, then each active check in order, ending at the first failing check
+  (or straight after a failed roll phase). `rolls_shown()` counts up evenly across the roll phase. N = 30
+  lasts 6.5 s; the verdict stamp holds Continue for `verdict_s` more.
+- `FlowHost` wraps a `FlowMachine` with settings, the save (`user://save.cfg`, never written in headless,
+  capture, bot or progress runs) and the CLI start states; the `GameFlow` autoload owns one and the scenes
+  (`title.tscn`, `bench.tscn`) render from it and call `host.advance(delta)`. `bench_scene.gd` shows the card,
+  verdict, pause and settings panels over the bench, rebuilds its tray when the flow hands it a new
+  controller, and plays the stage during inspections and practice rolls. Scripts under test must not name
+  the `GameFlow` autoload (the test runner compiles them before autoloads exist); scenes reach it with
+  `get_node_or_null("/root/GameFlow")` and tests assign `scene.host` before adding the scene.
+- `InspectionStage` (3D, in the bench viewport): a brass-edged tray, two abstract hands that throw, three dice
+  on `Tumble` paths that land exactly on the drawn faces (`Tumble.rest_basis`), the caliper jaws closing on
+  each axis, a glass of salt water in which the die leans by `float_visual_deg_per_mm` x the off-centre
+  reading toward its heavy side, and a pan scale with a needle. The bench camera pulls back while it plays.
+  A practice roll plays the same roll phase on the stage (`show_rolls`) for its roll-phase time.
+- `HintTracker` shows at most one hint at a time. A hint appears when its trigger holds (`start`,
+  `after_first:<tool>` once the tool has changed the die, `crossed_paid_line`), a later hint replaces an
+  earlier active one, and it fades on its dismissal (`hold_ended`, `design_changed`, `dot_moved` by 0.1 mm,
+  `timeout` after 8 s). `bench_scene.anchor_position` turns an anchor (`pip:`, `face:`, `edge:`, `com_dot`,
+  `tool:`, `bead_button`, `gauge:`, `bar:`, `paid_line:`, `hold_floor:`, `band`) into a screen point.
+- `SolverPlayer` and `NoviceBot` are step-driven (`step(flow, dt)`; the caller ticks the flow afterwards), so
+  the same code plays headless (`CampaignRunner`) and windowed (`--bot`). The solver searches once per
+  contract, then clicks through every command (`action_s` plus its duration) and submits. The novice works
+  through the controller's pointer and button calls and reads only `BenchObservation`, the tool tray and the
+  die's visible targets.
 
 ## Views
 - `DieMeshBuilder` rebuilds an `ArrayMesh` from `DieDesign` on change (target ≤ 2 ms). The view
@@ -345,11 +396,17 @@ Measured with `scripts/tools/calibrate.gd` and `scenes/mesh_sheet.tscn` on the d
   Bench-state flags (`CaptureSetup`): `--do "drill:pip_6_1:4,fill:pip_6_1:fill_lead,shave:face_2:0.2,
   round:edge_2_3:1,bead:2,undo"` applies commands, `--hold <target>` starts a held tool, `--hover
   <target>`, `--bead-hover 1|-1`, `--material <id>`, `--practice [<nth roll>]`, `--advance <s>`
-  (ticks the controller), `--camera yaw,pitch,distance_cm`. `--screen` still accepts only `bench`.
+  (ticks the controller), `--camera yaw,pitch,distance_cm`, and `--do hold:<target>:<seconds>[:<tool>]` (a real
+  hold, so the tool's use counts for hints). Screens: `--screen title` (default without `--contract`), `card`,
+  `bench` (default with `--contract`; arrival skipped), `inspection --at <s>` (submitted, then advanced `s`
+  seconds), `verdict` (advanced past the stamp time), `restart`, `pause`. `--seed <n>` sets the save seed (and
+  with it the inspection rolls), `--attempt <n>` sets the attempt number. `--every <s> --until <s>` writes
+  numbered captures at real-time intervals instead of one.
   It counts frames in `_process`, saves the viewport texture, and quits. Claude views PNGs with
   Read. `tools/contact_sheet.sh` tiles PNGs with ImageMagick.
-- **Autoplay:** `-- --bot solver|novice --contract <id> [--fast <k>]` plays one contract
-  windowed for visual checks and prints one `autoplay ...` line.
+- **Autoplay:** `-- --bot solver|novice --contract <id> [--fast <k>]` plays windowed for visual checks, starting
+  on the contract card, with the save untouched. Combine with `--capture <base>.png --every 10 --until 120`
+  to watch the first two minutes.
 - **Bot report:** `godot --headless --audio-driver Dummy -s scripts/tools/bot_report.gd` prints a
   per-contract table: solver design, edge, risk, payout, seconds; novice attempts; fair payout;
   overload caught rate vs displayed risk.

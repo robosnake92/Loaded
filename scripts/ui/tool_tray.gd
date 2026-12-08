@@ -18,8 +18,6 @@ var _tool_buttons: Dictionary = {}
 var _material_buttons: Dictionary = {}
 var _material_group := Control.new()
 var _bead_group := Control.new()
-var _bead_add := Button.new()
-var _bead_remove := Button.new()
 
 
 func setup(contract: ContractDef) -> void:
@@ -59,10 +57,9 @@ func setup(contract: ContractDef) -> void:
 			gx += MATERIAL_WIDTH + 4.0
 	if contract.has_tool(&"tool_counterweight"):
 		var gx := 0.0
-		_bead_add.text = Strings.BUTTON_BEAD_ADD
-		_bead_remove.text = Strings.BUTTON_BEAD_REMOVE
-		for entry in [[_bead_add, 1], [_bead_remove, -1]]:
-			var button: Button = entry[0]
+		for entry in [[Strings.BUTTON_BEAD_ADD, 1], [Strings.BUTTON_BEAD_REMOVE, -1]]:
+			var button := Button.new()
+			button.text = entry[0]
 			var step: int = entry[1]
 			UiStyle.style_button(button, 16)
 			button.position = Vector2(gx, 0.0)
@@ -88,6 +85,10 @@ func refresh(active_tool: StringName, material: StringName, status: String) -> v
 func tool_button_rect(id: StringName) -> Rect2:
 	var button: Button = _tool_buttons.get(id)
 	return Rect2(button.position, button.size) if button != null else Rect2()
+
+
+func bead_button_rect() -> Rect2:
+	return Rect2(_bead_group.position, Vector2(BEAD_WIDTH * 2.0 + 4.0, BUTTON_HEIGHT))
 
 
 func _style_swatch(button: Button, id: StringName) -> void:

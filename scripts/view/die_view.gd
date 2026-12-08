@@ -134,6 +134,11 @@ func set_pulse(targets: Array[StringName]) -> void:
 	_rebuild_pulses()
 
 
+# World position of the weight dot.
+func dot_position() -> Vector3:
+	return _dot.global_position
+
+
 # Die-space position (centimetres) of the middle of a target on the drawn surface.
 func target_point(target: StringName) -> Vector3:
 	var half := DieMeshBuilder.visual_half(_design, _balance)

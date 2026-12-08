@@ -13,6 +13,7 @@ const PAYOUT_LINE := "Payout if it passes"
 const TAKE := "Take"
 const CLOCK := "Clock"
 const QUIT := "Quit"
+const MISSED := "MISSED"
 
 const BUTTON_UNDO := "Undo (Z)"
 const BUTTON_RESET := "Reset (R)"
@@ -89,3 +90,93 @@ const CAUSE_NAMES := {
 	&"cause_float": "the die floated off-centre",
 	&"cause_scale": "the scale read off",
 }
+
+const CLIENT_LINES := {
+	"c01_client": "The house wants more sixes.",
+}
+
+const HINTS := {
+	"c01_hint_1": "Hold on a pip to drill under it.",
+	"c01_hint_2": "The red dot is the weight. Push it away from the six.",
+	"c01_hint_3": "Past the line. Check the risk, then Submit.",
+}
+
+const NEW_ITEM_NAMES := {
+	"tool_drill": "New: the drill",
+	"tool_fill": "New: filling cavities",
+	"tool_shave": "New: shaving a face",
+	"tool_round": "New: rounding an edge",
+	"tool_counterweight": "New: the counterweight bead",
+	"check_caliper": "New: the caliper check",
+	"check_float": "New: the float check",
+	"check_scale": "New: the scale check",
+	"hold": "New: a hold floor",
+}
+
+const CARD_HEADING := "Contract"
+const CARD_FAVOUR := "Face %d must come up at least %.1f%% of the time."
+const CARD_HOLD := "Face %d must stay at or above %.1f%%."
+const CARD_INSPECTOR := "Inspector: %s, %d rolls"
+const CARD_RATE := "Pays $%d per point of edge."
+const CARD_CHECKS := "Checks: %s"
+const CARD_CHECK_NAMES := {
+	&"check_rolls": "rolls",
+	&"check_caliper": "caliper (every width at least %.2f mm)",
+	&"check_float": "float (off-centre at most %.2f mm)",
+	&"check_scale": "scale (%.3f to %.3f g)",
+}
+const CARD_TOOLS := "Tools: %s"
+const CARD_LOCKED := "This contract has not been written yet."
+const CARD_LOCKED_NOTE := "The ledger ends here for now."
+const CARD_SET := "Contract %d of %d"
+
+const BUTTON_ACCEPT := "Accept (Enter)"
+const BUTTON_NEXT := "Next contract (Enter)"
+const BUTTON_BACK_TO_BENCH := "Back to the bench (Enter)"
+const BUTTON_RESTART_SET := "Start the set again (Enter)"
+const BUTTON_RESUME := "Resume (Esc)"
+const BUTTON_MENU := "Menu (Esc)"
+const BUTTON_RESTART_CONTRACT := "Restart contract"
+const BUTTON_SETTINGS := "Settings"
+const BUTTON_TITLE := "Title"
+const BUTTON_CONTINUE := "Continue"
+const BUTTON_NEW_GAME := "New game"
+const BUTTON_BACK := "Back (Esc)"
+const BUTTON_CONFIRM_NEW := "Erase the save? Press again"
+
+const STAMP_PAID := "PAID"
+const STAMP_UNPAID := "UNPAID"
+const STAMP_CAUGHT := "CAUGHT"
+const VERDICT_PAID_LINE := "Paid $%d for +%.1f pts."
+const VERDICT_UNPAID := "Passed the inspector, but the client wanted more."
+const VERDICT_UNPAID_LINE := "Face %d is %.1f%%: the paid line is %.1f%%."
+const VERDICT_UNPAID_FLOOR := "Face %d is %.1f%%: the floor is %.1f%%."
+const VERDICT_CAUGHT_ROLLS := "Face %d rolled %d times. The band is %d to %d."
+const VERDICT_CAUGHT_CALIPER := "The %s side measured %.2f mm. The minimum is %.2f mm."
+const VERDICT_CAUGHT_FLOAT := "The die floated %.2f mm off-centre. The limit is %.2f mm."
+const VERDICT_CAUGHT_SCALE := "The scale read %.3f g, %s."
+const SCALE_OVER := "over its range"
+const SCALE_UNDER := "under its range"
+const AXIS_NAMES := ["X", "Y", "Z"]
+const FORFEIT_LINE := "The set's take of $%d is forfeited."
+const FORFEIT_NONE := "Nothing was banked in this set yet."
+const RESTART_HEADING := "Back to the start of the set"
+const RESTART_BODY := "The inspector starts again with his first contract."
+const INSPECTING := "Inspecting"
+const INSPECT_PART_NAMES := {
+	&"rolls": "Rolling the die",
+	&"check_caliper": "Measuring with the caliper",
+	&"check_float": "Floating in salt water",
+	&"check_scale": "Weighing on the scale",
+}
+
+const PAUSE_HEADING := "Paused"
+const SETTINGS_HEADING := "Settings"
+const SETTINGS_VOLUME := "Volume"
+const SETTINGS_FULLSCREEN := "Fullscreen"
+const SETTINGS_XRAY := "X-ray view at the start of a contract"
+const ON_OFF := ["Off", "On"]
+const TITLE_TAGLINE := "Crooked dice, made to pass."
+const TITLE_SAVED := "Saved: contract %d of %d, take $%d"
+const ENDING_HEADING := "The ledger is closed"
+const ENDING_BODY := "Every contract is paid. Take: $%d. Times caught: %d."

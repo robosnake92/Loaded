@@ -28,7 +28,7 @@ bead_s = 2.0
 bead_max = 8
 preview_step = {
 &"tool_counterweight": 1.0,
-&"tool_drill": 1.0,
+&"tool_drill": 3.0,
 &"tool_round": 0.25,
 &"tool_shave": 0.05
 }

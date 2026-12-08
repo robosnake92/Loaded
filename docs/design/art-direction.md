@@ -29,12 +29,17 @@ ledger meets a jeweller's bench.
   cavities as cylinders coloured by fill, the centre-of-mass dot (red sphere, drawn on top) and
   the geometric-centre cross (thin ink lines, drawn on top). A faint line joins cross and dot
   when they are more than 0.05 mm apart, so a tiny offset is still visible.
+- The weight dot is drawn `com_visual_gain` (10) times farther from the centre cross than its real
+  offset (real offsets are 0.01-0.5 mm), and the x-ray caption says so ("moved x10"). Rounding is
+  drawn at true size: a 1.0 mm round reads clearly at the default zoom.
 - Hover: the target under the pointer glows amber (pip ring, face outline or edge strip).
   Blocked targets (limit reached, collision) glow red.
 - Tool in action: a small drill bit / file / bead primitive moves to the target and animates
   while held (spins, strokes), with fine dust particles (≤ 30, CPU particles).
 
 ## Signature presentation: the ledger chart
+- The percent axis starts at 0 and tops out at 30% (more when a bar or paid line needs it); value
+  labels sit on the bar top and move above a paid or floor tick that would cross them.
 - Six vertical bars, faces 1–6 left to right, labelled with pip glyphs and the percentage to
   0.1%. A dashed fair line at 16.7%.
 - The inspector's band for the current N is a pale grey shaded strip across all bars (same

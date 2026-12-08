@@ -85,3 +85,6 @@ risk_amber = 0.1
 risk_red = 0.3
 shave_visual_gain = 5.0
 float_visual_deg_per_mm = 60.0
+com_visual_gain = 10.0
+practice_linger_s = 4.0
+reset_confirm_s = 3.0

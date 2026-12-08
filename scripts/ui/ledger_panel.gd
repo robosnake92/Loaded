@@ -1,64 +1,147 @@
 class_name LedgerPanel extends Control
 
-const BAR_COUNT := 6
-const CHART_TOP := 130.0
-const CHART_HEIGHT := 260.0
-const MAX_PERCENT := 30.0
+signal undo_pressed
+signal reset_pressed
+signal xray_pressed
+signal practice_pressed
+signal submit_pressed
 
-var percents: PackedFloat64Array = PackedFloat64Array([16.7, 16.7, 16.7, 16.7, 16.7, 16.7])
-var band_low := 9.0
-var band_high := 25.0
-var favoured: Array[int] = [5]
-var paid_lines: Dictionary = {5: 18.0}
+const MARGIN := 24.0
+const CHART_TOP := 82.0
+const CHART_HEIGHT := 216.0
+const LEGEND_Y := 320.0
+const RISK_Y := 346.0
+const WARNING_Y := 462.0
+const GAUGES_Y := 476.0
+const BUTTON_ROW_1 := 624.0
+const BUTTON_ROW_2 := 672.0
+const BUTTON_HEIGHT := 40.0
+
+var observation: BenchObservation
+var inspector_name := ""
+var reset_pending := false
+var result_line := ""
+
+var _chart := OddsChart.new()
+var _gauges := Gauges.new()
+var _undo := Button.new()
+var _reset := Button.new()
+var _xray := Button.new()
+var _practice := Button.new()
+var _submit := Button.new()
+
+
+func _ready() -> void:
+	add_child(_chart)
+	add_child(_gauges)
+	var buttons: Array[Button] = [_undo, _reset, _xray, _practice, _submit]
+	var labels: Array[String] = [Strings.BUTTON_UNDO, Strings.BUTTON_RESET, Strings.BUTTON_XRAY,
+			Strings.BUTTON_PRACTICE, Strings.BUTTON_SUBMIT]
+	for i in buttons.size():
+		buttons[i].text = labels[i]
+		UiStyle.style_button(buttons[i])
+		add_child(buttons[i])
+	_undo.pressed.connect(func() -> void: undo_pressed.emit())
+	_reset.pressed.connect(func() -> void: reset_pressed.emit())
+	_xray.pressed.connect(func() -> void: xray_pressed.emit())
+	_practice.pressed.connect(func() -> void: practice_pressed.emit())
+	_submit.pressed.connect(func() -> void: submit_pressed.emit())
+	resized.connect(_layout)
+	_layout()
+
+
+func set_observation(obs: BenchObservation, pending_reset: bool) -> void:
+	observation = obs
+	reset_pending = pending_reset
+	_chart.set_observation(obs)
+	_gauges.set_observation(obs)
+	_undo.disabled = not obs.can_undo
+	_reset.text = Strings.BUTTON_RESET_CONFIRM if pending_reset else Strings.BUTTON_RESET
+	queue_redraw()
+
+
+func _layout() -> void:
+	var inner := size.x - MARGIN * 2.0
+	_chart.position = Vector2(8.0, CHART_TOP)
+	_chart.size = Vector2(size.x - 16.0, CHART_HEIGHT)
+	_gauges.position = Vector2(MARGIN, GAUGES_Y)
+	_gauges.size = Vector2(inner, 138.0)
+	var third := (inner - 16.0) / 3.0
+	_place(_undo, MARGIN, BUTTON_ROW_1, third)
+	_place(_reset, MARGIN + third + 8.0, BUTTON_ROW_1, third)
+	_place(_xray, MARGIN + (third + 8.0) * 2.0, BUTTON_ROW_1, third)
+	var half := (inner - 8.0) / 2.0
+	_place(_practice, MARGIN, BUTTON_ROW_2, half)
+	_place(_submit, MARGIN + half + 8.0, BUTTON_ROW_2, half)
+
+
+func _place(button: Button, x: float, y: float, width: float) -> void:
+	button.position = Vector2(x, y)
+	button.size = Vector2(width, BUTTON_HEIGHT)
 
 
 func _draw() -> void:
-	var ledger := UiStyle.font_ledger()
-	var figures := UiStyle.font_figures()
-	var bold := UiStyle.font_figures_bold()
 	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.PAPER)
 	var rule_y := 24.0
 	while rule_y < size.y:
-		draw_line(Vector2(0, rule_y), Vector2(size.x, rule_y), UiStyle.RULE, 1.0)
+		draw_line(Vector2(0, rule_y), Vector2(size.x, rule_y), Color(UiStyle.RULE, 0.5), 1.0)
 		rule_y += 32.0
-	draw_string(ledger, Vector2(24, 52), Strings.CHART_HEADING, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, UiStyle.INK)
+	if observation == null:
+		return
+	var ledger := UiStyle.font_ledger()
+	var figures := UiStyle.font_figures()
+	var bold := UiStyle.font_figures_bold()
+	var heading := Strings.CHART_HEADING
+	var subline := "%s, %d rolls" % [inspector_name, observation.rolls]
+	if observation.tally_active:
+		heading = Strings.PRACTICE_HEADING
+		subline = Strings.ROLL_COUNT % [observation.tally_shown, observation.rolls]
+		if observation.tally_done and not observation.tally_out.is_empty():
+			var face: int = observation.tally_out[0]
+			subline = Strings.OUT_OF_BAND % [face, observation.tally_counts[face - 1],
+					observation.band_low_rolls, observation.band_high_rolls]
+	draw_string(ledger, Vector2(MARGIN, 40.0), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, UiStyle.INK)
+	draw_string(figures, Vector2(MARGIN, 68.0), subline, HORIZONTAL_ALIGNMENT_LEFT, size.x - MARGIN * 2.0, 18,
+			UiStyle.RED_INK if (observation.tally_done and not observation.tally_out.is_empty()) else UiStyle.INK)
+	_draw_legend(figures)
+	_draw_risk(ledger, bold, figures)
+	var line := result_line if not result_line.is_empty() else observation.warning
+	if not line.is_empty():
+		draw_string(ledger, Vector2(MARGIN, WARNING_Y), line, HORIZONTAL_ALIGNMENT_LEFT, size.x - MARGIN * 2.0, 16,
+				UiStyle.INK if not result_line.is_empty() else UiStyle.RED_INK)
 
-	var left := 40.0
-	var width := size.x - 80.0
-	var slot := width / BAR_COUNT
-	var base_y := CHART_TOP + CHART_HEIGHT
-	var scale_y := CHART_HEIGHT / MAX_PERCENT
 
-	var band_top := base_y - band_high * scale_y
-	var band_bottom := base_y - band_low * scale_y
-	draw_rect(Rect2(left, maxf(band_top, CHART_TOP), width, band_bottom - maxf(band_top, CHART_TOP)), UiStyle.BAND)
-	draw_line(Vector2(left, base_y), Vector2(left + width, base_y), UiStyle.INK, 2.0)
+func _draw_legend(figures: Font) -> void:
+	var x := MARGIN
+	var y := LEGEND_Y
+	draw_rect(Rect2(x, y - 12.0, 24.0, 14.0), UiStyle.BAND)
+	draw_rect(Rect2(x, y - 12.0, 24.0, 14.0), UiStyle.RULE, false, 1.0)
+	draw_string(figures, Vector2(x + 30.0, y), Strings.BAND_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
+	x += 30.0 + 160.0
+	draw_line(Vector2(x, y - 5.0), Vector2(x + 8.0, y - 5.0), UiStyle.INK, 1.0)
+	draw_line(Vector2(x + 14.0, y - 5.0), Vector2(x + 22.0, y - 5.0), UiStyle.INK, 1.0)
+	draw_string(figures, Vector2(x + 28.0, y), Strings.FAIR_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
+	x += 28.0 + 110.0
+	if not observation.favoured.is_empty():
+		draw_line(Vector2(x, y - 5.0), Vector2(x + 18.0, y - 5.0), UiStyle.GOLD, 4.0)
+		draw_string(figures, Vector2(x + 24.0, y), Strings.PAID_LINE_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
+		x += 24.0 + 90.0
+	if not observation.hold.is_empty():
+		draw_line(Vector2(x, y - 5.0), Vector2(x + 18.0, y - 5.0), UiStyle.RED_INK, 4.0)
+		draw_string(figures, Vector2(x + 24.0, y), Strings.FLOOR_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
 
-	var fair_y := base_y - (100.0 / 6.0) * scale_y
-	var x := left
-	while x < left + width:
-		draw_line(Vector2(x, fair_y), Vector2(minf(x + 8.0, left + width), fair_y), UiStyle.INK, 1.0)
-		x += 14.0
 
-	for i in BAR_COUNT:
-		var face := i + 1
-		var bar_h := percents[i] * scale_y
-		var bar_rect := Rect2(left + slot * i + slot * 0.15, base_y - bar_h, slot * 0.7, bar_h)
-		var is_favoured := favoured.has(face)
-		draw_rect(bar_rect, UiStyle.INK_BLUE if is_favoured else Color("5a5a5a"))
-		if paid_lines.has(face):
-			var tick_y := base_y - float(paid_lines[face]) * scale_y
-			draw_line(Vector2(bar_rect.position.x - 4.0, tick_y), Vector2(bar_rect.end.x + 4.0, tick_y), UiStyle.GOLD, 4.0)
-		draw_string(bold, Vector2(bar_rect.position.x - 6.0, bar_rect.position.y - 8.0), "%.1f%%" % percents[i],
-				HORIZONTAL_ALIGNMENT_CENTER, bar_rect.size.x + 12.0, 16, UiStyle.INK)
-		draw_string(bold, Vector2(bar_rect.position.x, base_y + 26.0), str(face), HORIZONTAL_ALIGNMENT_CENTER,
-				bar_rect.size.x, 18, UiStyle.INK)
-
-	draw_string(figures, Vector2(left, base_y + 58.0), Strings.BAND_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
-	draw_rect(Rect2(left + 190.0, base_y + 44.0, 28.0, 14.0), UiStyle.BAND)
-	draw_line(Vector2(left + 250.0, base_y + 51.0), Vector2(left + 278.0, base_y + 51.0), UiStyle.INK, 1.0)
-	draw_string(figures, Vector2(left + 286.0, base_y + 58.0), Strings.FAIR_LABEL, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
-	draw_string(ledger, Vector2(24, base_y + 110.0), Strings.CATCH_RISK, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiStyle.INK)
-	draw_string(bold, Vector2(24, base_y + 156.0), "1.2%", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, UiStyle.INK)
-	draw_string(ledger, Vector2(size.x * 0.5, base_y + 110.0), Strings.PAYOUT_LINE, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiStyle.INK)
-	draw_string(bold, Vector2(size.x * 0.5, base_y + 156.0), "$0", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, UiStyle.GOLD)
+func _draw_risk(ledger: Font, bold: Font, figures: Font) -> void:
+	var risk_colour := UiStyle.INK
+	if observation.risk_level == BenchObservation.RISK_AMBER:
+		risk_colour = UiStyle.AMBER.darkened(0.2)
+	elif observation.risk_level == BenchObservation.RISK_RED:
+		risk_colour = UiStyle.RED_INK
+	draw_string(ledger, Vector2(MARGIN, RISK_Y + 14.0), Strings.CATCH_RISK, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiStyle.INK)
+	draw_string(bold, Vector2(MARGIN, RISK_Y + 58.0), observation.risk_text, HORIZONTAL_ALIGNMENT_LEFT, 200.0, 40, risk_colour)
+	var right := size.x * 0.5 + 8.0
+	draw_string(ledger, Vector2(right, RISK_Y + 14.0), Strings.PAYOUT_LINE, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiStyle.INK)
+	draw_string(bold, Vector2(right, RISK_Y + 58.0), "$%d" % observation.payout, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, UiStyle.GOLD)
+	var edge_text := "%+.1f pts" % observation.edge_pts
+	draw_string(figures, Vector2(right + 130.0, RISK_Y + 58.0), edge_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiStyle.INK)
+	draw_string(figures, Vector2(MARGIN, RISK_Y + 86.0), "%s $%d" % [Strings.TAKE, observation.take], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)

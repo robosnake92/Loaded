@@ -15,6 +15,11 @@ const LEAD := Color("8a8f96")
 const TUNGSTEN := Color("5d6f86")
 const HOLLOW := Color("3b3b3b")
 const BAND := Color(0.478, 0.478, 0.478, 0.25)
+const PASS_TEXT := Color("4f7a46")
+const BUTTON_FACE := Color("e4d8b8")
+const BUTTON_HOVER := Color("efe0b0")
+const BUTTON_DOWN := Color("d1c08c")
+const TRAY_FACE := Color(0.08, 0.2, 0.13, 0.86)
 
 const FONT_LEDGER_PATH := "res://assets/fonts/LibreBaskerville[wght].ttf"
 const FONT_FIGURES_PATH := "res://assets/fonts/CourierPrime-Regular.ttf"
@@ -41,3 +46,28 @@ static func font_figures_bold() -> Font:
 	if _figures_bold == null:
 		_figures_bold = load(FONT_FIGURES_BOLD_PATH) as Font
 	return _figures_bold
+
+
+static func style_button(button: Button, size_px: int = 16) -> void:
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_override("font", font_ledger())
+	button.add_theme_font_size_override("font_size", size_px)
+	button.add_theme_color_override("font_color", INK)
+	button.add_theme_color_override("font_hover_color", INK)
+	button.add_theme_color_override("font_pressed_color", INK)
+	button.add_theme_color_override("font_disabled_color", Color(INK, 0.4))
+	button.add_theme_stylebox_override("normal", _box(BUTTON_FACE))
+	button.add_theme_stylebox_override("hover", _box(BUTTON_HOVER))
+	button.add_theme_stylebox_override("pressed", _box(BUTTON_DOWN))
+	button.add_theme_stylebox_override("disabled", _box(Color(BUTTON_FACE, 0.5)))
+
+
+static func _box(fill: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = INK
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(3)
+	box.content_margin_left = 8.0
+	box.content_margin_right = 8.0
+	return box

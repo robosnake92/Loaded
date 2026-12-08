@@ -32,6 +32,16 @@ func can_undo() -> bool:
 	return not _undo.is_empty() or (_group_open and _group_snapshot != null)
 
 
+# Replaces the die outright (capture setups and saved designs); the undo history starts empty.
+func load_design(loaded: DieDesign) -> void:
+	design = loaded
+	_undo.clear()
+	_group_open = false
+	_group_snapshot = null
+	_mass = null
+	_probs = PackedFloat64Array()
+
+
 func advance(seconds: float) -> void:
 	clock_s += seconds
 

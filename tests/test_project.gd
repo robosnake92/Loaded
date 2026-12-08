@@ -20,6 +20,7 @@ const BALANCE_FIELDS: Array[StringName] = [
 	&"novice_hover_max", &"novice_submit_risk", &"novice_undo_risk",
 	&"solver_max_risk", &"solver_time_budget_s",
 	&"risk_amber", &"risk_red", &"shave_visual_gain", &"float_visual_deg_per_mm",
+	&"com_visual_gain", &"practice_linger_s", &"reset_confirm_s",
 ]
 
 

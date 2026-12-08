@@ -84,13 +84,20 @@ There is no game-over. The worst outcome is replaying the current set of three c
 | Zoom | Wheel | `+` / `-` | `zoom_in`, `zoom_out` |
 | Next / previous target | — | Tab / Shift+Tab | `target_next`, `target_prev` |
 | Select tool | Click tool in tray | 1–5 | `tool_1` … `tool_5` |
-| Cycle fill material | Click swatch | Q / E | `material_prev`, `material_next` |
+| Cycle fill material; with the bead tool, remove / add a bead | Click swatch; + / - bead buttons | Q / E | `material_prev`, `material_next` |
 | Undo | Undo button | Ctrl+Z or Z | `undo` |
-| Reset die | Reset button (confirm) | R (confirm) | `reset_die` |
+| Reset die | Reset button (press twice) | R (press twice within 3 s) | `reset_die` |
 | X-ray view | Toggle button | X | `toggle_xray` |
 | Practice roll | Button | T | `practice_roll` |
 | Submit / Accept / Continue | Button | Enter | `confirm` |
 | Pause menu / back | — | Esc | `pause` |
+
+Bench behaviour: with a pointer target selected a hold applies the tool at its rate; a limit or a
+collision stops the hold, flags the target red and shows the reason under the tray. Reset confirms
+by arming on the first press (the button reads "Press R again") and resetting on the second; it
+expires after `reset_confirm_s`. A practice roll fills the chart over the inspection's roll-phase
+time, stays up `practice_linger_s`, and ends early when the die changes. Submit on the bench shows the
+verdict line only; the inspection sequence replaces it later.
 
 Gamepad is not supported: precise picking of pips and edges is a pointer task. The Web build uses
 the same scheme.

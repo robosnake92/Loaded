@@ -10,7 +10,7 @@ const PIP_LIFT_MM := 0.03
 # Builds the outside of the die: shaved planes (drawn exaggerated by `shave_visual_gain`), rounded
 # edges and pips. One unit is one centimetre.
 static func build_body(design: DieDesign, balance: BalanceDef, body_color: Color = UiStyle.DIE_IVORY) -> ArrayMesh:
-	var half := _visual_half(design, balance)
+	var half := visual_half(design, balance)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_color(body_color)
@@ -29,7 +29,7 @@ static func build_body(design: DieDesign, balance: BalanceDef, body_color: Color
 	return tool.commit()
 
 
-static func _visual_half(design: DieDesign, balance: BalanceDef) -> PackedFloat64Array:
+static func visual_half(design: DieDesign, balance: BalanceDef) -> PackedFloat64Array:
 	var half := PackedFloat64Array()
 	for i in 6:
 		half.append(balance.die_side_mm * 0.5 - design.shave[i] * balance.shave_visual_gain)

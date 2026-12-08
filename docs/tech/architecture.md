@@ -57,6 +57,7 @@ scripts/
     ui_style.gd             # fonts, palette constants, button factory
     odds_chart.gd           # bars, band, paid lines, floors, ghosts, tally mode
     gauges.gd               # caliper / float / scale dials
+    bench_hud.gd            # take, clock, x-ray caption over the bench view
     ledger_panel.gd         # chart + risk + payout + gauges + buttons
     tool_tray.gd            # tools, material swatches, bead +/-
     contract_card.gd
@@ -64,7 +65,10 @@ scripts/
     verdict_panel.gd
     title_screen.gd  ending_screen.gd  settings_menu.gd  pause_menu.gd
   flow/
-    bench_scene.gd          # owns BenchSession; phases: card -> bench -> inspection -> verdict
+    bench_controller.gd     # node-free bench logic: tool, target, hold, practice roll, reset confirm
+    capture_setup.gd        # bench-state flags of a capture run (--do, --hover, --hold, ...)
+    cli_args.gd             # parses the user args after `--`
+    bench_scene.gd          # owns BenchController; phases: card -> bench -> inspection -> verdict
     inspection_sequence.gd  # timeline of the forced sequence (durations from balance)
   autoload/
     game_flow.gd            # scene switching, Campaign + settings persistence, CLI flags
@@ -272,9 +276,37 @@ Noise is seeded by (contract, attempt). It never calls `DesignSearch`, `FaceMode
 `bot_fair` submits the blank. `bot_overload` drills every pip of opposite(F) for the first
 favoured face F to max depth and fills them with tungsten (ignoring collisions it clips on).
 
+## Bench controller and scene
+- `BenchController` (`scripts/flow/`, node-free, no signals; `revision` counts visible changes) owns the
+  `BenchSession` and everything the pointer and keyboard do to it: tool and fill material, hovered or
+  Tab-selected target, hold-to-apply (`hold_begin` / `tick` / `hold_end`), bead buttons, undo, the
+  two-step reset (`reset_request` arms for `reset_confirm_s`, the second call resets), x-ray, practice
+  roll and submit. `handle_action(action, pressed)` is the single route for input actions, so tests
+  drive the bench exactly as the keyboard does. `tick(delta)` advances the display clock (real frame
+  time) and the active hold; `session.clock_s` keeps the bot-style clock (command durations).
+- A hold sends a growing absolute target each frame (`current + rate x delta`) inside one undo group.
+  A `limit`, `collision:<site>` or `site_filled` result stalls the hold, flags the target as blocked
+  (red glow) and sets the status line; moving the pointer to another target clears it.
+- `observe()` returns a `BenchObservation`: bar percents, band (percent and rolls), paid lines,
+  floors, gauges (reading rounded as drawn, pass range, OVER / UNDER / SHORT flag, a failing gauge
+  never displays inside its range), catch risk text and colour level, edge points, payout, take,
+  warning line, hover ghost bars with arrows, and the practice tally. It holds no design, seed or
+  unrounded probability.
+- Practice roll: `Inspection.roll` with `inspection_seed(contract, attempt, save_seed, k)` (k counts
+  practice rolls), revealed at an even rate over the inspection's roll-phase duration, held for
+  `practice_linger_s`, then the chart returns to live odds. Any change to the die ends it.
+- `bench_scene.gd` builds the 3D bench, forwards pointer events (hover pick, hold, RMB orbit, wheel
+  zoom) and key actions to the controller, and redraws the views when `revision` changes.
+  `DebugCapture` still owns `--capture`; `CaptureSetup` applies the bench-state flags.
+
 ## Views
 - `DieMeshBuilder` rebuilds an `ArrayMesh` from `DieDesign` on change (target ≤ 2 ms). The view
   scale is 1 unit = 1 cm.
+- `DieView` draws the die, x-ray cavities (flat colour by fill), the centre cross, the weight dot
+  (its offset from the cross drawn `com_visual_gain` times larger, capped at 6 mm, and joined by a line
+  when the real offset exceeds 0.05 mm), the amber hover glow (red when blocked) and pulsing targets.
+  The body material is double-sided: the mesh winding is not consistent. The felt sits 0.03 cm under the
+  die; coplanar with the die's bottom face it z-fights through the x-ray body.
 - `Picker`: ray from the camera; with the drill or fill tool active the nearest pip site within
   2 mm of the hit wins; with shave the hit face; with round the nearest edge within 3 mm.
   Tab / Shift+Tab cycle through the active tool's targets in catalog order.
@@ -310,6 +342,10 @@ Measured with `scripts/tools/calibrate.gd` and `scenes/mesh_sheet.tscn` on the d
   `godot --audio-driver Dummy --display-driver wayland -- --capture <out.png> [--contract <id>]
   [--design <json path>] [--screen title|card|bench|inspection|verdict|ending] [--at <s>]
   [--tool <id>] [--hover <target>] [--xray on|off] [--progress <n>] [--frames <n>]`.
+  Bench-state flags (`CaptureSetup`): `--do "drill:pip_6_1:4,fill:pip_6_1:fill_lead,shave:face_2:0.2,
+  round:edge_2_3:1,bead:2,undo"` applies commands, `--hold <target>` starts a held tool, `--hover
+  <target>`, `--bead-hover 1|-1`, `--material <id>`, `--practice [<nth roll>]`, `--advance <s>`
+  (ticks the controller), `--camera yaw,pitch,distance_cm`. `--screen` still accepts only `bench`.
   It counts frames in `_process`, saves the viewport texture, and quits. Claude views PNGs with
   Read. `tools/contact_sheet.sh` tiles PNGs with ImageMagick.
 - **Autoplay:** `-- --bot solver|novice --contract <id> [--fast <k>]` plays one contract

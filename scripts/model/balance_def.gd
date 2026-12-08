@@ -67,3 +67,6 @@ class_name BalanceDef extends Resource
 @export var risk_red: float = 0.30
 @export var shave_visual_gain: float = 5.0
 @export var float_visual_deg_per_mm: float = 60.0
+@export var com_visual_gain: float = 10.0
+@export var practice_linger_s: float = 4.0
+@export var reset_confirm_s: float = 3.0

@@ -1,0 +1,118 @@
+class_name OddsChart extends Control
+
+const LEFT := 44.0
+const RIGHT_MARGIN := 20.0
+const TOP := 26.0
+const LABEL_BAND := 30.0
+const MIN_AXIS_MAX := 30.0
+const BAR_GREY := Color("5a5a5a")
+
+var observation: BenchObservation
+
+
+func set_observation(obs: BenchObservation) -> void:
+	observation = obs
+	queue_redraw()
+
+
+func _axis_max() -> float:
+	var top := MIN_AXIS_MAX
+	if observation == null:
+		return top
+	for face in range(1, 7):
+		top = maxf(top, observation.bar_percent(face) + 4.0)
+		top = maxf(top, observation.favoured_line(face) + 3.0)
+	return ceilf(top / 5.0) * 5.0
+
+
+func _draw() -> void:
+	if observation == null:
+		return
+	var figures := UiStyle.font_figures()
+	var bold := UiStyle.font_figures_bold()
+	var width := size.x - LEFT - RIGHT_MARGIN
+	var base_y := size.y - LABEL_BAND
+	var plot_h := base_y - TOP
+	var axis_max := _axis_max()
+	var scale_y := plot_h / axis_max
+	var slot := width / 6.0
+
+	for tick in range(0, int(axis_max) + 1, 5):
+		var y := base_y - float(tick) * scale_y
+		draw_line(Vector2(LEFT, y), Vector2(LEFT + width, y), UiStyle.RULE, 1.0)
+		draw_string(figures, Vector2(2.0, y + 6.0), "%d%%" % tick, HORIZONTAL_ALIGNMENT_RIGHT, LEFT - 8.0, 16, UiStyle.INK)
+
+	var band_top := base_y - observation.band_high_pct * scale_y
+	var band_bottom := base_y - observation.band_low_pct * scale_y
+	draw_rect(Rect2(LEFT, band_top, width, band_bottom - band_top), UiStyle.BAND)
+	draw_line(Vector2(LEFT, base_y), Vector2(LEFT + width, base_y), UiStyle.INK, 2.0)
+
+	var fair_y := base_y - (100.0 / 6.0) * scale_y
+	var x := LEFT
+	while x < LEFT + width:
+		draw_line(Vector2(x, fair_y), Vector2(minf(x + 8.0, LEFT + width), fair_y), UiStyle.INK, 1.0)
+		x += 14.0
+
+	for i in 6:
+		_draw_bar(i, slot, base_y, scale_y, bold)
+
+
+func _draw_bar(index: int, slot: float, base_y: float, scale_y: float, bold: Font) -> void:
+	var face := index + 1
+	var value := observation.bar_percent(face)
+	var bar_w := slot * 0.62
+	var bar_x := LEFT + slot * float(index) + (slot - bar_w) * 0.5
+	var bar_h := value * scale_y
+	var rect := Rect2(bar_x, base_y - bar_h, bar_w, bar_h)
+	var favoured := observation.favoured_line(face) > 0.0
+	var floor_value := observation.hold_floor(face)
+	var colour := UiStyle.INK_BLUE if favoured else BAR_GREY
+	var out_of_band := observation.tally_out.has(face)
+	if out_of_band:
+		colour = UiStyle.RED_INK
+	draw_rect(rect, colour)
+
+	var ghost_top := INF
+	if observation.ghost.size() == 6 and not observation.tally_active:
+		var ghost_h := observation.ghost[index] * scale_y
+		var ghost_rect := Rect2(bar_x - 3.0, base_y - ghost_h, bar_w + 6.0, ghost_h)
+		draw_rect(ghost_rect, Color(UiStyle.AMBER, 0.28))
+		draw_rect(ghost_rect, UiStyle.AMBER, false, 2.0)
+		ghost_top = base_y - ghost_h
+
+	if favoured:
+		var tick_y := base_y - observation.favoured_line(face) * scale_y
+		draw_line(Vector2(bar_x - 6.0, tick_y), Vector2(bar_x + bar_w + 6.0, tick_y), UiStyle.GOLD, 4.0)
+	if floor_value > 0.0:
+		var floor_y := base_y - floor_value * scale_y
+		draw_line(Vector2(bar_x - 6.0, floor_y), Vector2(bar_x + bar_w + 6.0, floor_y), UiStyle.RED_INK, 4.0)
+
+	var label := "%.1f%%" % value
+	var label_top := rect.position.y
+	for mark: float in [observation.favoured_line(face), floor_value]:
+		if mark > 0.0:
+			var mark_y: float = base_y - mark * scale_y
+			if mark_y < label_top + 4.0 and mark_y > label_top - 24.0:
+				label_top = mark_y
+	var label_y := label_top - 8.0
+	draw_string(bold, Vector2(bar_x - 10.0, label_y), label, HORIZONTAL_ALIGNMENT_CENTER, bar_w + 20.0, 16, UiStyle.RED_INK if out_of_band else UiStyle.INK)
+	if ghost_top < INF and observation.arrows[index] != 0:
+		var arrow_y := minf(ghost_top, label_y - 18.0) - 16.0
+		_draw_arrow(Vector2(bar_x + bar_w * 0.5, arrow_y), observation.arrows[index])
+	_draw_pips(face, Vector2(bar_x + bar_w * 0.5, base_y + 16.0))
+
+
+func _draw_arrow(centre: Vector2, direction: int) -> void:
+	var points := PackedVector2Array()
+	if direction > 0:
+		points = PackedVector2Array([centre + Vector2(0, -8), centre + Vector2(-7, 5), centre + Vector2(7, 5)])
+	else:
+		points = PackedVector2Array([centre + Vector2(0, 8), centre + Vector2(-7, -5), centre + Vector2(7, -5)])
+	draw_colored_polygon(points, UiStyle.AMBER.darkened(0.25))
+
+
+func _draw_pips(face: int, centre: Vector2) -> void:
+	var spacing := 6.0
+	for site in DieGeometry.SITE_LAYOUT[face]:
+		var offset := Vector2(float(site[0]), float(site[1])) * spacing
+		draw_circle(centre + offset, 2.6, UiStyle.INK)

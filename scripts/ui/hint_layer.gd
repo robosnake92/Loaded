@@ -8,6 +8,8 @@ var text := ""
 var anchor_px := Vector2.INF
 # Hints for things on the ledger panel sit to the left of this x so they never cover the chart.
 var panel_left := INF
+# Hints for the tool tray sit above this y so they never cover its status line or labels.
+var keep_above := INF
 var _age := 0.0
 
 
@@ -53,7 +55,7 @@ func _draw() -> void:
 		origin = anchor_px + Vector2(-34.0 - box_size.x, -box_size.y * 0.5)
 		origin.x = minf(origin.x, panel_left - 14.0 - box_size.x)
 	origin.x = clampf(origin.x, 8.0, size.x - box_size.x - 8.0)
-	origin.y = clampf(origin.y, 8.0, size.y - box_size.y - 8.0)
+	origin.y = clampf(minf(origin.y, keep_above - box_size.y - 8.0), 8.0, size.y - box_size.y - 8.0)
 	var box := Rect2(origin, box_size)
 	var pulse := 0.5 + 0.5 * sin(_age * 5.0)
 	var leader_end := Vector2(clampf(anchor_px.x, box.position.x, box.end.x), clampf(anchor_px.y, box.position.y, box.end.y))

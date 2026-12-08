@@ -113,7 +113,7 @@ const HINTS := {
 	"c02_hint_1": "Drill the six side, then weigh it with metal.",
 	"c02_hint_2": "Pick Fill, then press the cavity.",
 	"c02_hint_3": "Heavy side lands face-down.",
-	"c03_hint_1": "More rolls, narrower band.",
+	"c03_hint_1": "50 rolls now: stay inside the grey band.",
 	"c04_hint_1": "He measures sizes, not weight.",
 	"c05_hint_1": "Hold to shave a face flat.",
 	"c05_hint_2": "Shaving shows on the caliper. Stay inside.",
@@ -122,7 +122,7 @@ const HINTS := {
 	"c08_hint_1": "Hold to round an edge.",
 	"c08_hint_2": "No gauge can see a rounded edge.",
 	"c10_hint_1": "Metal adds weight. Hollows and shaving take it away.",
-	"c11_hint_1": "A bead at the centre adds weight but not tilt.",
+	"c11_hint_1": "A bead at the centre adds weight but doesn't move the dot.",
 }
 
 const NEW_ITEM_NAMES := {

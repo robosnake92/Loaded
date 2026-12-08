@@ -52,6 +52,8 @@ func _trigger_met(trigger: String, controller: BenchController) -> bool:
 		return true
 	if trigger == "crossed_paid_line":
 		return controller.design_changes > 0 and controller.observe().lines_met
+	if trigger == "bead_prompt":
+		return controller.bead_prompt()
 	if trigger.begins_with("after_first:"):
 		return controller.use_count(StringName(trigger.substr(12))) > 0
 	return false

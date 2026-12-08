@@ -19,7 +19,11 @@ func add_button(id: StringName, text: String, rect: Rect2) -> Button:
 	UiStyle.style_button(button, 18)
 	button.position = panel_rect.position + rect.position
 	button.size = rect.size
-	button.pressed.connect(func() -> void: pressed.emit(id))
+	button.pressed.connect(func() -> void:
+		var sfx := get_node_or_null("/root/Sfx")
+		if sfx != null:
+			sfx.play(&"sfx_ui")
+		pressed.emit(id))
 	add_child(button)
 	_buttons[id] = button
 	return button

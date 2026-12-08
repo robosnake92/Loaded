@@ -3,10 +3,12 @@ extends Control
 const SHADOW_BIAS := 0.05
 const FELT_Y_CM := -0.83
 const TRAY_HEIGHT := 104.0
+const TICK_GAP_MSEC := 70
 const BENCH_SHARE := 0.6
 const PULL_BACK_DISTANCE_CM := 14.0
 const PULL_BACK_PITCH_DEG := 52.0
 const CAMERA_EASE := 5.0
+const VERDICT_FOLLOW_S := 0.25
 const PRESSED_ACTIONS: Array[StringName] = [
 	&"apply_tool", &"tool_1", &"tool_2", &"tool_3", &"tool_4", &"tool_5", &"material_prev", &"material_next",
 	&"undo", &"reset_die", &"toggle_xray", &"practice_roll", &"confirm", &"pause",
@@ -43,6 +45,10 @@ var _bench_pose := Vector3(BenchCamera.DEFAULT_YAW_DEG, BenchCamera.DEFAULT_PITC
 var _camera_returning := false
 var _stage_on := false
 var _shown_state := -1
+var _sfx: Node
+var _ticks_shown := 0
+var _last_tick_msec := 0
+var _loop_playing: StringName = &""
 
 
 func _ready() -> void:
@@ -51,6 +57,7 @@ func _ready() -> void:
 		host = autoload.host if autoload != null else FlowHost.create(CliArgs.parse(), true)
 	_flow = host.flow
 	balance = host.balance
+	_sfx = get_node_or_null("/root/Sfx")
 	_build_bench()
 	_build_ui()
 	var args := host.args
@@ -84,6 +91,42 @@ func _process(delta: float) -> void:
 		_sync_fx()
 		_update_stage()
 		_update_hint()
+		_play_cues()
+
+
+func _exit_tree() -> void:
+	if _sfx != null:
+		_sfx.stop_all()
+
+
+func _play_cue(id: StringName) -> void:
+	if _sfx != null:
+		_sfx.play(id)
+
+
+func _play_cues() -> void:
+	for id in controller.cues:
+		_play_cue(id)
+	controller.cues.clear()
+	if _flow.state == FlowMachine.State.INSPECTION:
+		var shown := _flow.sequence.rolls_shown()
+		var now := Time.get_ticks_msec()
+		if shown > _ticks_shown and now - _last_tick_msec >= TICK_GAP_MSEC:
+			_play_cue(&"sfx_tick")
+			_last_tick_msec = now
+		_ticks_shown = shown
+	else:
+		_ticks_shown = 0
+
+
+func _set_loop(id: StringName) -> void:
+	if _sfx == null or id == _loop_playing:
+		return
+	if _loop_playing != &"":
+		_sfx.stop_loop(_loop_playing)
+	_loop_playing = id
+	if id != &"":
+		_sfx.start_loop(id)
 
 
 func _input(event: InputEvent) -> void:
@@ -188,7 +231,9 @@ func _build_ui() -> void:
 	_ledger.reset_pressed.connect(func() -> void: _on_bench(&"reset_die"))
 	_ledger.xray_pressed.connect(func() -> void: _on_bench(&"toggle_xray"))
 	_ledger.practice_pressed.connect(func() -> void: _on_bench(&"practice_roll"))
-	_ledger.submit_pressed.connect(func() -> void: _flow.submit())
+	_ledger.submit_pressed.connect(func() -> void:
+		_play_cue(&"sfx_ui")
+		_flow.submit())
 
 	_hints = HintLayer.new()
 	add_child(_hints)
@@ -214,6 +259,7 @@ func _build_ui() -> void:
 
 func _on_bench(action: StringName) -> void:
 	if _flow.state == FlowMachine.State.BENCH and not _flow.in_arrival():
+		_play_cue(&"sfx_ui")
 		_flow.handle_action(action, true)
 
 
@@ -332,9 +378,11 @@ func _on_state_entered(state: int) -> void:
 			_ledger.result_line = ""
 		FlowMachine.State.INSPECTION:
 			_verdict_panel.hide_panel()
+			_play_cue(&"sfx_clatter")
 			_bench_pose = Vector3(_camera.yaw_deg, _camera.pitch_deg, _camera.distance_cm)
 		FlowMachine.State.VERDICT:
 			_show_verdict()
+			_play_verdict_cues(_flow.verdict.kind)
 		FlowMachine.State.RESTART:
 			_verdict_panel.show_restart(_flow.restart_forfeited)
 		FlowMachine.State.ENDING:
@@ -345,6 +393,17 @@ func _on_state_entered(state: int) -> void:
 	if state != FlowMachine.State.INSPECTION and state != FlowMachine.State.VERDICT:
 		_stage.end()
 		_stage_on = false
+
+
+func _play_verdict_cues(kind: StringName) -> void:
+	_play_cue(&"sfx_stamp")
+	if _sfx == null or kind == Verdict.UNPAID:
+		return
+	var follow: StringName = &"sfx_till" if kind == Verdict.PAID else &"sfx_caught"
+	var sfx := _sfx
+	get_tree().create_timer(VERDICT_FOLLOW_S).timeout.connect(func() -> void:
+		if is_instance_valid(sfx):
+			sfx.play(follow))
 
 
 func _show_blank_die() -> void:
@@ -449,8 +508,11 @@ func _sync_fx() -> void:
 		var point := _die_view.to_global(_die_view.target_point(controller.target))
 		var normal := (_die_pivot.global_transform.basis * _die_view.target_normal(controller.target)).normalized()
 		_tool_fx.begin(controller.tool, point, normal)
-	elif _tool_fx.is_working():
-		_tool_fx.end()
+		_set_loop(&"sfx_drill" if controller.tool == &"tool_drill" else &"sfx_rasp")
+	else:
+		if _tool_fx.is_working():
+			_tool_fx.end()
+		_set_loop(&"")
 
 
 # The inspection (and a practice roll's roll phase) plays on the stage; the bench die is hidden.
@@ -520,7 +582,12 @@ func _update_hint() -> void:
 		_hints.clear()
 		return
 	_hints.panel_left = _ledger.position.x
+	_hints.keep_above = _tray.position.y if _tray != null and anchor_in_tray(str(hint.get("anchor", ""))) else INF
 	_hints.show_hint(str(Strings.HINTS.get(hint["key"], "")), point)
+
+
+func anchor_in_tray(anchor: String) -> bool:
+	return anchor.begins_with("tool:") or anchor == "bead_button"
 
 
 # Screen position of a hint anchor, or Vector2.INF when it is not on screen.
@@ -538,7 +605,8 @@ func anchor_position(anchor: String) -> Vector2:
 		"bead_button":
 			if _tray == null:
 				return Vector2.INF
-			return _tray.position + _tray.bead_button_rect().get_center()
+			var rect := _tray.bead_button_rect()
+			return _tray.position + Vector2(rect.get_center().x, rect.position.y)
 	var point := _ledger.anchor_point(anchor)
 	return _ledger.position + point if point != Vector2.INF else Vector2.INF
 

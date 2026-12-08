@@ -40,7 +40,7 @@ decide the final numbers, and every change is logged in the GDD balance notes.
 
 **`c03_fives`** — N 50 · favour 5 ≥ 22.0% · new: nothing (set exam)
 - Client: "Fives. The Floor Man is counting closer now."
-- Hint: (1) at the chart band, on start: "More rolls, narrower band." 
+- Hint: (1) at the chart band, on start: "50 rolls now: stay inside the grey band." 
 - Teaches: combining a hollow side and a heavy side; the band narrows as N grows.
 
 ### Inspector 2 — The Machinist (`insp_machinist`): rolls + caliper
@@ -64,12 +64,12 @@ decide the final numbers, and every change is logged in the GDD balance notes.
 
 ### Inspector 3 — The Chemist (`insp_chemist`): rolls + caliper + float
 
-**`c07_float`** — N 120 · favour 3 ≥ 18.5% · new `check_float`
+**`c07_float`** — N 120 · favour 3 ≥ 17.7% · new `check_float`
 - Client: "Threes. The Chemist floats every die in salt water."
 - Hint: (1) at the float gauge, on start: "An off-centre weight tips it. Keep the dot on the cross."
 - Teaches: the float gauge; most bias must now come from shape.
 
-**`c08_corners`** — N 150 · favour 2 ≥ 19.0% · new `tool_round`
+**`c08_corners`** — N 150 · favour 2 ≥ 19.5% · new `tool_round`
 - Client: "Twos. The Chemist misses nothing heavy."
 - Bench start: round selected, the four edges around `face_2` pulse.
 - Hints: (1) at a pulsing edge: "Hold to round an edge." (2) at the chart, after the first
@@ -82,7 +82,7 @@ decide the final numbers, and every change is logged in the GDD balance notes.
 
 ### Inspector 4 — The Commissioner (`insp_commissioner`): all checks
 
-**`c10_scale`** — N 200 · favour 4 ≥ 18.5% · new `check_scale`
+**`c10_scale`** — N 200 · favour 4 ≥ 18.0% · new `check_scale`
 - Client: "Fours. The Commissioner weighs every die."
 - Hint: (1) at the scale gauge, on start: "Metal adds weight. Hollows and shaving take it away."
 - Teaches: mass must stay within the scale band.
@@ -93,7 +93,7 @@ decide the final numbers, and every change is logged in the GDD balance notes.
 - Hint: (1) at the bead button: "A bead at the centre adds weight but doesn't move the dot."
 - Teaches: restoring weight without moving the centre of mass.
 
-**`c12_final`** — N 300 · favour 6 ≥ 18.5% · hold 1 ≥ 16.0% · new: nothing (final)
+**`c12_final`** — N 300 · favour 6 ≥ 17.7% · hold 1 ≥ 16.0% · new: nothing (final)
 - Client: "The big table. Sixes, honest ones, every check."
 - No hints. Paid → the ending ledger.
 

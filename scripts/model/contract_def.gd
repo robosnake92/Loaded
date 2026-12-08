@@ -3,7 +3,7 @@ class_name ContractDef extends RefCounted
 const KNOWN_TOOLS: Array[StringName] = [&"tool_drill", &"tool_fill", &"tool_shave", &"tool_round", &"tool_counterweight"]
 const ANCHOR_KINDS: Array[String] = ["pip", "face", "edge", "tool", "gauge", "bar", "paid_line", "hold_floor"]
 const ANCHOR_BARE: Array[String] = ["com_dot", "band", "bead_button"]
-const TRIGGERS: Array[String] = ["start", "crossed_paid_line"]
+const TRIGGERS: Array[String] = ["start", "crossed_paid_line", "bead_prompt"]
 const DISMISSALS: Array[String] = ["hold_ended", "design_changed", "dot_moved", "timeout", "first_fill"]
 
 var id: StringName = &""

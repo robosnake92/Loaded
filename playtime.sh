@@ -2,7 +2,7 @@
 # Plays the whole game headless with the solver bot and the novice bot. The last line of stdout is
 # one JSON object: {"bot_seconds", "cleared", "novice": {"units", "cleared", "attempts"}}.
 # Extra arguments go to the script (for example --seed 2). Progress goes to stderr.
-set -u
+set -u -o pipefail
 cd "$(dirname "$0")"
 
 GODOT="${GODOT:-godot}"

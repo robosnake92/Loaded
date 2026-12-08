@@ -27,7 +27,7 @@
     {
       "key": "c11_hint_1",
       "anchor": "tool:tool_counterweight",
-      "trigger": "after_first:tool_round",
+      "trigger": "bead_prompt",
       "dismiss": "timeout"
     }
   ]

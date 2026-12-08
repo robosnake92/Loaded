@@ -12,4 +12,8 @@ func _process(_delta: float) -> void:
 	if host != null and host.flow.quit_requested:
 		host.flow.quit_requested = false
 		host.save()
-		get_tree().quit()
+		var sfx := get_node_or_null("/root/Sfx")
+		if sfx != null:
+			sfx.quit_gracefully()
+		else:
+			get_tree().quit()

@@ -26,6 +26,8 @@ var pulse: Array[StringName] = []
 var bead_hover := 0
 var hold_count := 0
 var design_changes := 0
+# Sound cue ids raised by bench actions; the scene plays and clears them.
+var cues: Array[StringName] = []
 var _uses: Dictionary = {}
 var _hold_started_amount := 0.0
 
@@ -98,6 +100,8 @@ func select_tool(id: StringName) -> void:
 		_say(Strings.MSG_LOCKED)
 		return
 	hold_end()
+	if tool != id:
+		_cue(&"sfx_ui")
 	tool = id
 	if not _target_fits(target):
 		target = &""
@@ -216,6 +220,7 @@ func bead(step: int) -> void:
 	if outcome.ok:
 		_note_use(&"tool_counterweight")
 		_after_change()
+		_cue(&"sfx_bead")
 		message = ""
 	else:
 		blocked_target = &""
@@ -279,6 +284,7 @@ func practice_roll() -> void:
 	_practice_s = 0.0
 	_practice_total_s = balance.roll_base_s + balance.roll_per_roll_s * float(contract.rolls)
 	_practice_active = true
+	_cue(&"sfx_clatter")
 	_touch()
 
 
@@ -468,6 +474,7 @@ func _apply_fill() -> void:
 	if outcome.ok:
 		_note_use(&"tool_fill")
 		_after_change()
+		_cue(&"sfx_pour")
 		message = ""
 	elif outcome.reason == "not_drilled":
 		blocked_target = target
@@ -522,6 +529,11 @@ func _after_change() -> void:
 
 func end_practice() -> void:
 	_practice_active = false
+
+
+func _cue(id: StringName) -> void:
+	if cues.size() < 32:
+		cues.append(id)
 
 
 func _say(text: String) -> void:

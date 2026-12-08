@@ -1,0 +1,14 @@
+# Godot
+.godot/
+*.tmp
+
+# Local planning and pipeline scratch
+idea.md
+.orch/
+
+# Captures and builds
+shots/
+export/
+build/
+*.x86_64
+*.pck
